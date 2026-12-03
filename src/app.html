@@ -574,6 +574,15 @@ input.tp-in.tp-open{box-shadow:var(--glow-ring)!important;color:var(--accent)}
 /* días de la semana de «Repetir»: separados de la barra y centrados en 7 columnas iguales */
 #eDays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
 #eDays button{padding:8px 0;text-align:center}
+/* duraciones predefinidas, desplegables bajo la fila «Duración» */
+.dur-row{cursor:pointer}
+.dur-row .lbl{display:flex;align-items:center;gap:6px}
+.dur-row .chev{width:14px;height:14px;fill:none;stroke:var(--text-3);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s var(--ease),stroke var(--t)}
+.dur-row.open .chev{transform:rotate(180deg);stroke:var(--accent)}
+@media(hover:hover){.dur-row:hover .chev{stroke:var(--accent)}}
+.dur-box{padding:2px 14px 12px;animation:durin .22s var(--ease)}
+.dur-box+.row{border-top:1px solid var(--border)}
+@keyframes durin{from{opacity:0;transform:translateY(-4px)}}
 .hint{font-size:11.5px;font-weight:500;color:var(--text-3);padding:0 4px;line-height:1.45}
 .warn{font-size:13px;color:var(--orange);padding:2px 4px;display:flex;gap:6px;align-items:flex-start}
 .prim{width:100%;padding:13px;border-radius:var(--r);background:var(--accent);color:var(--accent-ink);font-size:15px;font-weight:700;text-align:center;
@@ -2276,11 +2285,12 @@ function openEditor(task,pre){
           '<div class="row"><span class="lbl">'+tr('Начало')+'</span><input type="time" id="eTime" step="300"></div>'+
           '<div class="row"><span class="lbl">'+tr('Конец')+'</span><input type="time" id="eEnd" step="300"></div>'+
         '</div>'+
-        '<div class="row"><span class="lbl">'+tr('Длительность')+'</span>'+
+        '<div class="row dur-row" id="eDurRow" role="button" tabindex="0" aria-expanded="false" aria-controls="eDurBox">'+
+          '<span class="lbl">'+tr('Длительность')+'<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>'+
           '<div class="stp"><button id="eMinus">−</button><span class="v" id="eDurV"></span><button id="ePlus">+</button></div></div>'+
+        '<div class="dur-box" id="eDurBox" hidden><div id="eDurChips" class="chips"></div></div>'+
         '<div class="row"><span class="lbl">'+tr('Выполнено')+'</span><label class="sw"><input type="checkbox" id="eDone"><i></i></label></div>'+
       '</div>'+
-      '<div id="eDurChips" class="chips"></div>'+
       '<div id="eRepBox">'+
         '<div class="hint">'+tr('Повтор')+'</div>'+
         '<div class="seg" id="eRep"><button data-r="none">'+tr('Нет')+'</button><button data-r="daily">'+tr('Каждый день')+'</button><button data-r="week">'+tr('По дням')+'</button></div>'+
@@ -2358,6 +2368,16 @@ function openEditor(task,pre){
       b.addEventListener('click',function(){E.dur=+b.dataset.m;syncSched();});
     });
   }
+  /* «Длительность»: нажатие на строку раскрывает готовые варианты прямо под ней */
+  function toggleDur(open){
+    var box=$('#eDurBox',sh), row=$('#eDurRow',sh);
+    if(open==null) open=box.hidden;
+    box.hidden=!open; row.classList.toggle('open',open); row.setAttribute('aria-expanded',open);
+  }
+  $('#eDurRow',sh).addEventListener('click',function(e){ if(!e.target.closest('.stp')) toggleDur(); });
+  $('#eDurRow',sh).addEventListener('keydown',function(e){
+    if(e.target===e.currentTarget&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); toggleDur(); }
+  });
   function renderConflict(){
     var w=$('#eWarn',sh), sb=$('#eSlotsBox',sh);
     if(unsched||E.start==null||!E.date){w.innerHTML='';sb.innerHTML='';return;}
