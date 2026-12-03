@@ -157,6 +157,7 @@ body{
   font:15px/1.38 var(--font);font-feature-settings:"cv11","ss01";
   -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
   overscroll-behavior:none;touch-action:manipulation;caret-color:var(--accent);
+  color-scheme:inherit;   /* los controles nativos (p. ej. calendario de fecha) siguen el tema de la app */
   scrollbar-color:var(--chip-2) transparent;
 }
 ::selection{background:rgba(var(--acc),.32)}
@@ -531,6 +532,31 @@ textarea.f-note{width:100%;background:var(--field);border:0;border-radius:var(--
 .row input[type=date],.row input[type=time]{background:var(--chip);border:0;border-radius:var(--r-xs);padding:6px 9px;font-size:14.5px;outline:none;font-variant-numeric:tabular-nums;
   box-shadow:inset 0 0 0 1px var(--border);transition:box-shadow var(--t)}
 .row input[type=date]:focus,.row input[type=time]:focus{box-shadow:inset 0 0 0 1px var(--accent-line)}
+/* ---- selector de hora propio (sustituye al desplegable nativo) ---- */
+input.tp-in{cursor:pointer;caret-color:transparent;padding-right:30px!important;min-width:88px;text-align:left;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8a92' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7.5V12l3 2'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;background-position:right 8px center!important;background-size:15px!important}
+input.tp-in::-webkit-calendar-picker-indicator{display:none}
+input.tp-in::-webkit-datetime-edit-hour-field:focus{background:transparent;color:inherit}
+input.tp-in::-webkit-datetime-edit-minute-field:focus{background:transparent;color:inherit}
+input.tp-in::-webkit-datetime-edit-ampm-field:focus{background:transparent;color:inherit}
+input.tp-in.tp-open{box-shadow:var(--glow-ring)!important;color:var(--accent)}
+.tpop{position:fixed;z-index:55;width:184px;background:var(--surface-2);border-radius:var(--r);overflow:hidden;
+  box-shadow:inset 0 0 0 1px var(--border-2),var(--shadow);animation:tpin .16s var(--ease);display:flex;flex-direction:column}
+@keyframes tpin{from{opacity:0;transform:translateY(-4px) scale(.98)}}
+.tpop .tp-h{display:grid;grid-template-columns:1fr 1fr;padding:9px 6px 6px;border-bottom:1px solid var(--border);
+  font-size:10px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--text-3);text-align:center}
+.tpop .tp-cols{display:grid;grid-template-columns:1fr 1fr;height:216px}
+.tpop .tp-col{overflow-y:auto;padding:6px;display:flex;flex-direction:column;gap:2px;scrollbar-width:none;overscroll-behavior:contain}
+.tpop .tp-col::-webkit-scrollbar{display:none}
+.tpop .tp-col+.tp-col{border-left:1px solid var(--border)}
+.tpop .tp-col button{flex:none;height:32px;border-radius:var(--r-sm);font-size:14.5px;font-weight:600;color:var(--text-2);
+  font-variant-numeric:tabular-nums;transition:background var(--t),color var(--t),box-shadow var(--t)}
+@media(hover:hover){.tpop .tp-col button:hover{background:var(--accent-hover);color:var(--text)}}
+.tpop .tp-col button.on{background:var(--accent);color:var(--accent-ink);box-shadow:var(--glow-btn)}
+.tpop .tp-f{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-top:1px solid var(--border)}
+.tpop .tp-v{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent);text-shadow:var(--glow-text)}
+.tpop .tp-ok{font-size:13.5px;font-weight:700;color:var(--accent-ink);background:var(--accent);padding:6px 14px;border-radius:var(--r-pill);box-shadow:var(--glow-btn)}
 .seg{display:flex;background:var(--chip);border-radius:var(--r);padding:3px;gap:2px;box-shadow:inset 0 0 0 1px var(--border)}
 .seg button{flex:1;padding:7px 8px;border-radius:var(--r-sm);font-size:13px;font-weight:550;color:var(--text-2);transition:background var(--t),color var(--t),box-shadow var(--t)}
 @media(hover:hover){.seg button:hover{color:var(--text)}}
@@ -2124,11 +2150,100 @@ function openSheet(html){
   bdEl=document.createElement('div'); bdEl.className='bd'; bdEl.addEventListener('click',closeSheet);
   sheetEl=document.createElement('div'); sheetEl.className='sheet'; sheetEl.innerHTML='<div class="grab"></div>'+html;
   document.body.appendChild(bdEl); document.body.appendChild(sheetEl);
+  $$('input[type=time]',sheetEl).forEach(attachTimePicker);
   return sheetEl;
 }
 function closeSheet(){
+  closeTimePop();
   if(sheetEl){sheetEl.remove();sheetEl=null;}
   if(bdEl){bdEl.remove();bdEl=null;}
+}
+
+/* ---------- selector de hora ----------
+   El <input type="time"> sigue guardando el valor y emitiendo «change», así que la lógica
+   existente no cambia; sólo se sustituye el desplegable nativo por uno con la estética de la app. */
+var tpEl=null, tpInp=null;
+function attachTimePicker(inp){
+  if(inp.dataset.tp) return;
+  inp.dataset.tp='1'; inp.readOnly=true; inp.classList.add('tp-in');
+  inp.setAttribute('inputmode','none'); inp.setAttribute('aria-haspopup','dialog');
+  inp.addEventListener('mousedown',function(e){ e.preventDefault(); });   // sin resaltar segmentos hh/mm
+  inp.addEventListener('click',function(e){ e.preventDefault(); if(tpInp===inp) closeTimePop(); else openTimePop(inp); });
+  inp.addEventListener('keydown',function(e){
+    if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openTimePop(inp); }
+    else if(e.key==='ArrowUp'||e.key==='ArrowDown'){            // ±paso sin abrir el selector
+      e.preventDefault();
+      var st=Math.max(1,Math.round((+inp.step||300)/60)), v=tpParse(inp.value);
+      if(v==null) v=tpNow(st);
+      v=(Math.round(v/st)*st+(e.key==='ArrowUp'?st:-st)+1440)%1440;
+      tpSet(inp,v);
+    }
+  });
+}
+function tpParse(v){ var m=/^(\d{1,2}):(\d{2})/.exec(v||''); return m?(+m[1])*60+(+m[2]):null; }
+function tpNow(st){ var d=new Date(); return Math.round((d.getHours()*60+d.getMinutes())/st)*st%1440; }
+function tpSet(inp,m){
+  inp.value=hhmm(m);
+  inp.dispatchEvent(new Event('input',{bubbles:true}));
+  inp.dispatchEvent(new Event('change',{bubbles:true}));
+}
+function openTimePop(inp){
+  closeTimePop();
+  var st=Math.max(1,Math.round((+inp.step||300)/60));
+  var cur=tpParse(inp.value), h=cur!=null?Math.floor(cur/60):null, mi=cur!=null?cur%60:null;
+  var hs='', ms='', i;
+  for(i=0;i<24;i++) hs+='<button type="button" data-h="'+i+'" class="'+(i===h?'on':'')+'">'+String(i).padStart(2,'0')+'</button>';
+  var mins=[]; for(i=0;i<60;i+=st) mins.push(i);
+  if(mi!=null&&mins.indexOf(mi)<0){ mins.push(mi); mins.sort(function(a,b){return a-b;}); }
+  mins.forEach(function(m){ ms+='<button type="button" data-m="'+m+'" class="'+(m===mi?'on':'')+'">'+String(m).padStart(2,'0')+'</button>'; });
+  tpEl=document.createElement('div'); tpEl.className='tpop'; tpEl.setAttribute('role','dialog');
+  tpEl.setAttribute('aria-label',(inp.closest('.row')&&$('.lbl',inp.closest('.row'))||{}).textContent||'');
+  tpEl.innerHTML='<div class="tp-h"><span>'+tr('ч')+'</span><span>'+tr('мин')+'</span></div>'+
+    '<div class="tp-cols"><div class="tp-col" data-c="h">'+hs+'</div><div class="tp-col" data-c="m">'+ms+'</div></div>'+
+    '<div class="tp-f"><span class="tp-v">'+(cur!=null?hhmm(cur):'--:--')+'</span><button type="button" class="tp-ok">'+tr('Готово')+'</button></div>';
+  document.body.appendChild(tpEl); tpInp=inp; inp.classList.add('tp-open');
+  // позиция: под полем, или над ним, если снизу не хватает места
+  var r=inp.getBoundingClientRect(), pw=tpEl.offsetWidth, ph=tpEl.offsetHeight, vh=window.innerHeight, vw=window.innerWidth;
+  var top=(r.bottom+6+ph<=vh-8)?r.bottom+6:Math.max(8,r.top-6-ph);
+  tpEl.style.top=top+'px'; tpEl.style.left=Math.max(8,Math.min(vw-pw-8,r.right-pw))+'px';
+  // прокрутить колонки к выбранным значениям
+  $$('.tp-col',tpEl).forEach(function(c){
+    var on=$('.on',c)||(c.dataset.c==='h'?c.children[Math.floor(tpNow(st)/60)]:c.children[0]);
+    if(on) c.scrollTop=on.offsetTop-c.clientHeight/2+on.offsetHeight/2;
+  });
+  function value(){ var v=tpParse(inp.value); return v==null?tpNow(st):v; }
+  function refresh(){
+    var v=tpParse(inp.value);
+    $$('[data-h]',tpEl).forEach(function(b){b.classList.toggle('on',v!=null&&+b.dataset.h===Math.floor(v/60));});
+    $$('[data-m]',tpEl).forEach(function(b){b.classList.toggle('on',v!=null&&+b.dataset.m===v%60);});
+    $('.tp-v',tpEl).textContent=v!=null?hhmm(v):'--:--';
+  }
+  tpEl.addEventListener('click',function(e){
+    e.stopPropagation();
+    var b=e.target.closest('button'); if(!b) return;
+    if(b.classList.contains('tp-ok')){ closeTimePop(); inp.focus(); return; }
+    var v=value();
+    if(b.dataset.h!=null){ tpSet(inp,(+b.dataset.h)*60+(tpParse(inp.value)==null?0:v%60)); refresh(); }
+    if(b.dataset.m!=null){ tpSet(inp,Math.floor(v/60)*60+(+b.dataset.m)); refresh(); closeTimePop(); inp.focus(); }
+  });
+  setTimeout(function(){
+    document.addEventListener('pointerdown',tpOutside,true);
+    window.addEventListener('keydown',tpKey,true);
+    window.addEventListener('scroll',tpScroll,true);
+    window.addEventListener('resize',closeTimePop);
+  },0);
+}
+function tpOutside(e){ if(tpEl&&!tpEl.contains(e.target)&&e.target!==tpInp) closeTimePop(); }
+function tpKey(e){ if(e.key==='Escape'&&tpEl){ e.stopPropagation(); e.preventDefault(); var i=tpInp; closeTimePop(); if(i) i.focus(); } }
+function tpScroll(e){ if(tpEl&&!tpEl.contains(e.target)) closeTimePop(); }
+function closeTimePop(){
+  if(!tpEl) return;
+  tpEl.remove(); tpEl=null;
+  if(tpInp) tpInp.classList.remove('tp-open'); tpInp=null;
+  document.removeEventListener('pointerdown',tpOutside,true);
+  window.removeEventListener('keydown',tpKey,true);
+  window.removeEventListener('scroll',tpScroll,true);
+  window.removeEventListener('resize',closeTimePop);
 }
 
 /* ---------- editor ---------- */
