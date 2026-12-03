@@ -1974,6 +1974,9 @@ input.tp-in.tp-open{box-shadow:var(--glow-ring)!important;color:var(--accent)}
 @media(hover:hover){.chips button:hover{color:var(--text)}}
 .chips button.on{background:var(--accent-soft);color:var(--accent);box-shadow:var(--glow-ring)}
 .chips button.add{color:var(--accent);font-weight:650}
+/* días de la semana de «Repetir»: separados de la barra y centrados en 7 columnas iguales */
+#eDays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
+#eDays button{padding:8px 0;text-align:center}
 .hint{font-size:11.5px;font-weight:500;color:var(--text-3);padding:0 4px;line-height:1.45}
 .warn{font-size:13px;color:var(--orange);padding:2px 4px;display:flex;gap:6px;align-items:flex-start}
 .prim{width:100%;padding:13px;border-radius:var(--r);background:var(--accent);color:var(--accent-ink);font-size:15px;font-weight:700;text-align:center;
@@ -2167,7 +2170,7 @@ var WD=(function(){
   return out;
 })();
 var KEEP_DAYS=14;
-var BUILD='03.12 15:08'; if(BUILD.charAt(0)==='_') BUILD='dev';
+var BUILD='03.12 15:09'; if(BUILD.charAt(0)==='_') BUILD='dev';
 function isApp(){return !!(window.navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));}
 /* цвета приоритетов фиксированы и не зависят от темы акцента */
 var PRI=[{n:tr('Низкий'),c:'var(--pri-low)'},{n:tr('Средний'),c:'var(--pri-med)'},

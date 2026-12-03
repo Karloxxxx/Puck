@@ -6,6 +6,7 @@ Puck parte de [Planly](https://github.com/drkokorev/Planly) v1.0.3 (MIT, © 2026
 - El desplegable nativo de hora (blanco y azul) se sustituye por un selector propio: columnas de horas y minutos (de 5 en 5), tema oscuro y color de acento, se abre bajo el campo o encima si no cabe.
 - Se mantiene el mismo funcionamiento: al cambiar el inicio se recalcula el fin, chips de duración intactos, flechas ↑/↓ suben o bajan 5 min, Escape cierra sólo el selector.
 - Los controles nativos restantes (calendario de fecha) siguen ahora el tema oscuro.
+- «Repetir → Días de la semana»: los días quedan separados 10 px de la barra superior y repartidos en 7 columnas iguales, centrados con ella.
 
 ## v0.2 — Rediseño visual y temas de acento (rama `feature/visual-redesign`, pendiente de validar)
 - Nueva identidad oscura: fondos casi negros, superficies gris carbón, bordes finos, esquinas moderadas, tipografía Manrope (con fuentes del sistema como respaldo).
