@@ -2,6 +2,22 @@
 
 Puck parte de [Planly](https://github.com/drkokorev/Planly) v1.0.3 (MIT, © 2026 Daniil Kokorev).
 
+## v0.5 — Correo de Gmail y Outlook (rama `claude/project-thread-d6rx0t`, pendiente de validar)
+- Nueva sección en Ajustes, «Correo · solo lectura»: conectar y desconectar Gmail y Outlook. Se pega el ID de cliente de cada servicio (guía en `docs/correo.md`).
+- Nueva pestaña «Correo» (solo aparece si hay alguna cuenta conectada): los 25 correos más recientes de cada bandeja de entrada, juntos y ordenados por fecha, con remitente, asunto, extracto y no leídos destacados. Botón para actualizar.
+- Al tocar un correo se lee entero y se puede pasar a Puck «Como tarea» (a la lista, sin fecha) o «Como evento» (fecha y hora siguientes); el editor se abre relleno con el asunto, el remitente, el enlace al correo y el texto. Los correos ya pasados llevan una marca.
+- Solo lectura (permisos `gmail.readonly` y `Mail.Read`); sin servidor ni secretos en el código. El acceso se guarda en este dispositivo (`localStorage` «puck.mail»), fuera de la copia de seguridad y de la sincronización. Los correos no se almacenan.
+- No funciona dentro del artifact de Claude (los inicios de sesión de Google y Microsoft no se pueden abrir ahí); sí en la app publicada.
+- **Detección automática** (reglas fijas, sin IA ni servicios externos): al abrir Puck o el Correo se leen los correos nuevos y se programan:
+  - **Eventos** (entrevista, feria, jornada, charla, reunión, examen…) con su fecha y hora; si no hay hora, a las 9:00 con «(hora por confirmar)».
+  - **Tareas** (hora solicitada o reserva, p. ej. gimnasio UPV; pedidos en camino; tarjetas de embarque) en la lista, con la fecha en el título.
+  - **Recordatorios** (plazos: «antes del…», «fecha límite», «hasta el…») el día anterior al plazo a las 9:00, prioridad urgente.
+  - Fechas reconocidas: «18 de diciembre», «18/12», «25/02/2027», «el jueves», «mañana», «December 18»; horas «a las 10:30», «18h», «de 10 a 14 h», «6 pm». Las fechas pasadas no se programan.
+- Bloque «Detectado en el correo» arriba de la pestaña, con «Deshacer» (borra lo creado) o, si la programación automática está apagada, «Añadir» / ✕.
+- Filtro: se ignoran spam (no se lee), Promociones de Gmail y los remitentes de la lista editable en Ajustes → «Remitentes ignorados» (Patreon, eDreams, ONCE; Idealista salvo mensajes o búsquedas; Ryanair, AliExpress y Amazon salvo pedidos, envíos y reservas). Los asuntos con ofertas («-50%», «rebajas», «descuento»…) nunca se programan. Los ignorados se ocultan de la bandeja («Ignorados: N» para verlos).
+- Ajustes nuevos: «Programar automáticamente» (`settings.mailAuto`, activado) y reglas (`settings.mailRules`); viajan en la copia de seguridad.
+- Los datos existentes (tareas, eventos, notas, ajustes) no cambian de formato.
+
 ## v0.4 — Puck como app instalable en Android (PWA)
 - Manifiesto de la app renombrado a «Puck», en español, con colores oscuros (fondo y barra de estado #050506) y pantalla completa sin barra del navegador.
 - Iconos nuevos con los colores de Puck (fondo casi negro, bloque verde del acento por defecto) e iconos «maskable» de 192 y 512 px para que Android los recorte bien.
