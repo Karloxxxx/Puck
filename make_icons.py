@@ -1,7 +1,7 @@
-# Генерирует иконки Planly (без внешних зависимостей, кроме Pillow).
+# Genera los iconos de Puck (solo necesita Pillow). Diseño heredado de Planly, colores de Puck v0.4.
 from PIL import Image, ImageDraw
 
-BG=(11,11,12,255); LINE=(84,84,90,255); BLUE=(10,124,255,255); WHITE=(255,255,255,255)
+BG=(5,5,6,255); LINE=(70,70,76,255); BLUE=(52,211,141,255); WHITE=(236,236,240,255)  # BLUE = acento verde por defecto
 
 def draw(size, pad_ratio=0.0, rounded=True, bg=BG):
     S=1024
@@ -15,12 +15,13 @@ def draw(size, pad_ratio=0.0, rounded=True, bg=BG):
     R(0.255,0.235,0.022,0.53,LINE,0.011)          # временная шкала
     R(0.355,0.255,0.40,0.145,WHITE,0.052)          # блок 1
     R(0.355,0.445,0.29,0.115,BLUE,0.042)           # блок 2
-    R(0.355,0.605,0.36,0.16,(120,120,128,120),0.052)  # блок 3
+    R(0.355,0.605,0.36,0.16,(46,46,51,255),0.052)  # блок 3
     return im.resize((size,size),Image.LANCZOS)
 
 for s in (192,512,1024):
     draw(s, rounded=True).save('icons/icon-%d.png'%s)
 # apple-touch-icon: сплошной квадрат без прозрачности — маску iOS накладывает сам
 draw(180, rounded=False).convert('RGB').save('icons/icon-180.png')
-draw(512,pad_ratio=0.11,rounded=False,bg=BG).save('icons/icon-maskable-512.png')
+for s in (192,512):
+    draw(s,pad_ratio=0.11,rounded=False,bg=BG).save('icons/icon-maskable-%d.png'%s)
 print('icons ready')

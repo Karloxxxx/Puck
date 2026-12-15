@@ -1,23 +1,23 @@
 <!doctype html>
-<html lang="ru">
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
-<meta name="description" content="Planly — минималистичный планировщик дня с временной шкалой.">
+<meta name="description" content="Puck — calendario y planificador personal.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#f2f2f7">
+<meta name="theme-color" content="#050506">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Planly">
+<meta name="apple-mobile-web-app-title" content="Puck">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
-<title>Planly</title>
+<title>Puck</title>
 <style>
   html{-webkit-text-size-adjust:100%}
-  body{margin:0;background:#f2f2f7;color-scheme:light dark;font:14px system-ui}
+  body{margin:0;background:#050506;color-scheme:light dark;font:14px system-ui}
   img{max-width:100%}
   [hidden]{display:none!important}
 </style>
@@ -28,6 +28,13 @@
    Для существительных со счётом — формы по Intl.PluralRules (one / few / many / other). */
 var PLANLY_I18N = {
  "en": {
+  "Сохранить": "Save",
+  "Сохранить копию в файл": "Save backup to a file",
+  "Восстановить из файла": "Restore from a file",
+  "Копия сохранена в файл": "Backup saved to a file",
+  "Не удалось сохранить файл": "Couldn't save the file",
+  "В файле нет копии Puck": "This file isn't a Puck backup",
+  "Не удалось прочитать файл": "Couldn't read the file",
   "Неделя": "Week",
   "Месяц": "Month",
   "Нет дел": "No tasks",
@@ -59,7 +66,7 @@ var PLANLY_I18N = {
   "Бирюзовый": "Teal",
   "Браузер не даёт читать буфер": "Browser blocks clipboard access",
   "В архиве": "Archived",
-  "В буфере не копия Planly": "Clipboard doesn't contain a Planly backup",
+  "В буфере не копия Planly": "Clipboard doesn't contain a Puck backup",
   "В папке: {n}": "In folder: {n}",
   "В этой папке пока пусто.": "This folder is empty.",
   "Вернули в работу": "Restored",
@@ -97,7 +104,7 @@ var PLANLY_I18N = {
   "Заметка": "Note",
   "Заметка удалена": "Note deleted",
   "Заметки": "Notes",
-  "Заметки в Planly": "Notes in Planly",
+  "Заметки в Planly": "Notes in Puck",
   "Записаться к врачу": "Book a doctor",
   "Записи старше {n} дней удаляются автоматически": "Entries older than {n} days are removed automatically",
   "Записи старше двух недель удаляются сами.": "Entries older than two weeks disappear on their own.",
@@ -295,6 +302,13 @@ var PLANLY_I18N = {
   "Этот месяц": "This month"
  },
  "es": {
+  "Сохранить": "Guardar",
+  "Сохранить копию в файл": "Guardar copia en un archivo",
+  "Восстановить из файла": "Restaurar desde un archivo",
+  "Копия сохранена в файл": "Copia guardada en un archivo",
+  "Не удалось сохранить файл": "No se pudo guardar el archivo",
+  "В файле нет копии Puck": "Este archivo no es una copia de Puck",
+  "Не удалось прочитать файл": "No se pudo leer el archivo",
   "Неделя": "Semana",
   "Месяц": "Mes",
   "Нет дел": "Sin tareas",
@@ -325,7 +339,7 @@ var PLANLY_I18N = {
   "Бирюзовый": "Turquesa",
   "Браузер не даёт читать буфер": "El navegador bloquea el portapapeles",
   "В архиве": "Archivado",
-  "В буфере не копия Planly": "El portapapeles no contiene una copia de Planly",
+  "В буфере не копия Planly": "El portapapeles no contiene una copia de Puck",
   "В папке: {n}": "En la carpeta: {n}",
   "В этой папке пока пусто.": "Esta carpeta está vacía.",
   "Вернули в работу": "Restaurado",
@@ -363,7 +377,7 @@ var PLANLY_I18N = {
   "Заметка": "Nota",
   "Заметка удалена": "Nota eliminada",
   "Заметки": "Notas",
-  "Заметки в Planly": "Notas en Planly",
+  "Заметки в Planly": "Notas en Puck",
   "Записаться к врачу": "Pedir cita médica",
   "Записи старше {n} дней удаляются автоматически": "Las entradas de más de {n} días se eliminan solas",
   "Записи старше двух недель удаляются сами.": "Las entradas de más de dos semanas desaparecen solas.",
@@ -562,6 +576,13 @@ var PLANLY_I18N = {
   "Этот месяц": "Este mes"
  },
  "it": {
+  "Сохранить": "Salva",
+  "Сохранить копию в файл": "Salva backup in un file",
+  "Восстановить из файла": "Ripristina da un file",
+  "Копия сохранена в файл": "Backup salvato in un file",
+  "Не удалось сохранить файл": "Impossibile salvare il file",
+  "В файле нет копии Puck": "Questo file non è un backup di Puck",
+  "Не удалось прочитать файл": "Impossibile leggere il file",
   "Неделя": "Settimana",
   "Месяц": "Mese",
   "Нет дел": "Nessuna attività",
@@ -592,7 +613,7 @@ var PLANLY_I18N = {
   "Бирюзовый": "Turchese",
   "Браузер не даёт читать буфер": "Il browser blocca gli appunti",
   "В архиве": "Archiviato",
-  "В буфере не копия Planly": "Gli appunti non contengono un backup di Planly",
+  "В буфере не копия Planly": "Gli appunti non contengono un backup di Puck",
   "В папке: {n}": "Nella cartella: {n}",
   "В этой папке пока пусто.": "Questa cartella è vuota.",
   "Вернули в работу": "Ripristinato",
@@ -630,7 +651,7 @@ var PLANLY_I18N = {
   "Заметка": "Nota",
   "Заметка удалена": "Nota eliminata",
   "Заметки": "Note",
-  "Заметки в Planly": "Note in Planly",
+  "Заметки в Planly": "Note in Puck",
   "Записаться к врачу": "Prenotare una visita medica",
   "Записи старше {n} дней удаляются автоматически": "Le voci più vecchie di {n} giorni si eliminano da sole",
   "Записи старше двух недель удаляются сами.": "Le voci più vecchie di due settimane spariscono da sole.",
@@ -1729,7 +1750,8 @@ var WD=(function(){
   return out;
 })();
 var KEEP_DAYS=14;
-var BUILD='15.12 17:52'; if(BUILD.charAt(0)==='_') BUILD='dev';
+var APP_VERSION='v0.4';
+var BUILD='15.12 17:59'; if(BUILD.charAt(0)==='_') BUILD='dev';
 function isApp(){return !!(window.navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));}
 /* цвета приоритетов фиксированы и не зависят от темы акцента */
 var PRI=[{n:tr('Низкий'),c:'var(--pri-low)'},{n:tr('Средний'),c:'var(--pri-med)'},
@@ -3707,7 +3729,7 @@ function openEditor(task,pre){
 function openSettings(){
   var st=S.settings;
   var sh=openSheet(
-    '<div class="sh-h"><button class="tb" id="sClose">'+tr('Закрыть')+'</button><div class="t">Planly</div><span class="tb r"></span></div>'+
+    '<div class="sh-h"><button class="tb" id="sClose">'+tr('Закрыть')+'</button><div class="t">Puck</div><span class="tb r"></span></div>'+
     '<div class="sh-b">'+
       '<div class="hint">'+tr('Тема')+'</div>'+
       '<div class="seg" id="sTheme">'+
@@ -3743,9 +3765,12 @@ function openSettings(){
       '<div class="card">'+
         '<div class="row"><span class="lbl">'+tr('Скопировать резервную копию')+'</span><button class="tb r" id="sExp">'+tr('Копировать')+'</button></div>'+
         '<div class="row"><span class="lbl">'+tr('Вставить из буфера')+'</span><button class="tb r" id="sImp">'+tr('Вставить')+'</button></div>'+
+        '<div class="row"><span class="lbl">'+tr('Сохранить копию в файл')+'</span><button class="tb r" id="sExpF">'+tr('Сохранить')+'</button></div>'+
+        '<div class="row"><span class="lbl">'+tr('Восстановить из файла')+'</span><button class="tb r" id="sImpF">'+tr('Открыть')+'</button></div>'+
       '</div>'+
+      '<input type="file" id="sImpFile" accept=".json,application/json,text/plain" hidden>'+
       '<button class="danger" id="sWipe">'+tr('Удалить все данные')+'</button>'+
-      '<div class="hint" style="text-align:center;padding-top:6px">Planly · '+tr('сборка')+' '+esc(BUILD)+'<br>'+
+      '<div class="hint" style="text-align:center;padding-top:6px">Puck '+APP_VERSION+' · '+tr('сборка')+' '+esc(BUILD)+'<br>'+
         (isApp()?tr('Запущено как приложение'):tr('Запущено как вкладка браузера'))+'</div>'+
     '</div>');
   function syncVals(){
@@ -3790,7 +3815,7 @@ function openSettings(){
   });});
   $('#sUnload',sh).addEventListener('click',function(){ closeSheet(); openUnload(); });
   $('#sExp',sh).addEventListener('click',function(){
-    var txt=JSON.stringify({tasks:S.tasks,settings:S.settings});
+    var txt=backupText();
     if(navigator.clipboard&&navigator.clipboard.writeText)
       navigator.clipboard.writeText(txt).then(function(){toast(tr('Копия в буфере обмена'));},function(){toast(tr('Не удалось скопировать'));});
     else toast(tr('Не удалось скопировать'));
@@ -3799,13 +3824,31 @@ function openSettings(){
     if(!(navigator.clipboard&&navigator.clipboard.readText)){toast(tr('Браузер не даёт читать буфер'));return;}
     navigator.clipboard.readText().then(function(txt){
       try{
-        var d=JSON.parse(txt);
-        if(!d||!Array.isArray(d.tasks))throw 0;
-        snapshot(); S.tasks=d.tasks.map(normalize);
-        if(d.settings)S.settings=normalizeSettings(Object.assign({},DEF,d.settings));
-        save();applyTheme();render();closeSheet();toast(tr('Данные восстановлены'),true);
+        restoreBackup(txt); closeSheet();
       }catch(e){toast(tr('В буфере не копия Planly'));}
     },function(){toast(tr('Нет доступа к буферу'));});
+  });
+  $('#sExpF',sh).addEventListener('click',function(){
+    try{
+      var blob=new Blob([backupText()],{type:'application/json'});
+      var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+      a.download='puck-copia-'+todayISO()+'.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); },4000);
+      toast(tr('Копия сохранена в файл'));
+    }catch(e){ toast(tr('Не удалось сохранить файл')); }
+  });
+  var impFile=$('#sImpFile',sh);
+  $('#sImpF',sh).addEventListener('click',function(){ impFile.value=''; impFile.click(); });
+  impFile.addEventListener('change',function(){
+    var f=impFile.files&&impFile.files[0]; if(!f) return;
+    var rd=new FileReader();
+    rd.onload=function(){
+      try{ restoreBackup(String(rd.result)); closeSheet(); }
+      catch(e){ toast(tr('В файле нет копии Puck')); }
+    };
+    rd.onerror=function(){ toast(tr('Не удалось прочитать файл')); };
+    rd.readAsText(f);
   });
   $('#sWipe',sh).addEventListener('click',function(){
     if(!confirm(tr('Удалить все дела и настройки?')))return;
@@ -3815,6 +3858,24 @@ function openSettings(){
   $('#sClose',sh).addEventListener('click',closeSheet);
   renderSyncBox($('#syncBox',sh));
   syncVals();
+}
+
+/* ---------- резервная копия (v0.4: полная — дела, папки, заметки, повторы, настройки) ---------- */
+function backupText(){
+  return JSON.stringify({app:'puck',v:1,exported:new Date().toISOString(),
+    tasks:S.tasks,folders:S.folders,notes:S.notes,series:S.series,settings:S.settings});
+}
+/* принимает и полную копию, и старую (только tasks + settings); бросает исключение, если это не копия */
+function restoreBackup(txt){
+  var d=JSON.parse(txt);
+  if(!d||!Array.isArray(d.tasks)) throw 0;
+  snapshot();
+  S.tasks=d.tasks.map(normalize);
+  if(Array.isArray(d.folders)){ S.folders=d.folders.filter(function(f){return f&&f.id&&f.name;}); normFolders(); }
+  if(Array.isArray(d.notes)) S.notes=d.notes.map(normalizeNote);
+  if(Array.isArray(d.series)) S.series=d.series.map(normalizeSeries);
+  if(d.settings) S.settings=normalizeSettings(Object.assign({},DEF,d.settings));
+  save(); applyTheme(); render(); toast(tr('Данные восстановлены'),true);
 }
 
 /* ---------- синхронизация ---------- */
@@ -4201,6 +4262,8 @@ if(window.navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: s
   document.documentElement.classList.add('standalone');
 
 /* ---------- init ---------- */
+/* v0.4: просим браузер не удалять данные при нехватке места (Android Chrome даёт это установленным PWA) */
+try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(function(){}); }catch(e){}
 if(!localStorage.getItem(KEY)) seed();
 translateStatic();
 load();
