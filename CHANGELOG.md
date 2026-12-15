@@ -2,6 +2,17 @@
 
 Puck parte de [Planly](https://github.com/drkokorev/Planly) v1.0.3 (MIT, © 2026 Daniil Kokorev).
 
+## v0.3 — Vistas Día, Semana y Mes (rama `claude/project-thread-kjsk5h`, pendiente de validar)
+- Selector de vistas bajo el título, con pestañas subrayadas (estilo de la sección Calendar del vídeo de referencia): Día · Semana · Mes. El subrayado se desliza a la pestaña activa con el color de acento.
+- Navegación por periodo: las flechas avanzan/retroceden un día, una semana o un mes según la vista (también con ←/→ y deslizando el dedo). «Hoy» vuelve al periodo actual y se atenúa si ya estás en él.
+- El título muestra el periodo visible («Hoy», «14–20 dic», «Diciembre de 2026») y sigue abriendo el calendario mensual secundario, que queda sincronizado con la fecha seleccionada.
+- Vista semanal: 7 columnas de lunes a domingo por franjas horarias, día actual y seleccionado destacados, línea de la hora actual. Pulsar un hueco crea un evento a esa hora; pulsar un evento lo edita; arrastrar lo mueve de hora y de día, y el borde inferior cambia la duración.
+- Vista mensual: cuadrícula de semanas completas empezando en lunes, eventos de cada día con hora y color de prioridad, «+N más» cuando no caben. Pulsar un día lo selecciona; pulsarlo de nuevo (o su número) abre la vista Día; el botón + del día crea un evento en él.
+- La vista elegida se guarda en los ajustes (`settings.cal`, por defecto «day»); los datos existentes no cambian de formato. La fecha seleccionada se conserva al cambiar de vista.
+- Atajos de teclado nuevos: D, W, M para Día, Semana y Mes.
+- Transiciones suaves al cambiar de vista o de periodo; la cabecera reserva el hueco de la barra de carga para que el selector no salte.
+- Las flechas del día se movieron de la fila de días a la barra del selector (mismo botón, mismo comportamiento en la vista Día).
+
 ## v0.2.1 — Selector de hora con la estética de la app
 - El desplegable nativo de hora (blanco y azul) se sustituye por un selector propio: columnas de horas y minutos (de 5 en 5), tema oscuro y color de acento, se abre bajo el campo o encima si no cabe.
 - Se mantiene el mismo funcionamiento: al cambiar el inicio se recalcula el fin, chips de duración intactos, flechas ↑/↓ suben o bajan 5 min, Escape cierra sólo el selector.
