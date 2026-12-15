@@ -232,6 +232,35 @@ button:focus-visible,[role="button"]:focus-visible,.drow:focus-visible{outline:n
 .ncard .np{font-size:13px;color:var(--text-2);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ncard .nd{font-size:11.5px;color:var(--text-3);margin-top:6px;font-variant-numeric:tabular-nums}
 .nlist{display:flex;flex-direction:column;gap:8px;padding-top:6px}
+/* ---- correo (v0.5) ---- */
+.mcard .mh{display:flex;align-items:center;gap:7px;min-width:0}
+.mcard .mh .nd{margin:0 0 0 auto;flex:none}
+.mcard .mf{font-size:12.5px;font-weight:600;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.mcard .nt{margin-top:4px;font-weight:550}
+.mcard.unread .nt{font-weight:700}
+.mcard.unread .mf{color:var(--text)}
+.msrc{flex:none;width:18px;height:18px;border-radius:var(--r-xs);display:grid;place-items:center;font-size:10px;font-weight:800;
+  background:var(--chip-2);color:var(--text-2);box-shadow:inset 0 0 0 1px var(--border)}
+.mcard.unread .msrc{background:var(--accent-soft);color:var(--accent)}
+.mused{flex:none;display:grid;place-items:center}
+.mused svg{width:14px;height:14px;stroke:var(--accent);fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.mwarn{display:flex;align-items:center;gap:10px;margin-top:6px;padding:10px 14px;border-radius:var(--r);background:var(--field);
+  box-shadow:inset 0 0 0 1px var(--border);font-size:13px;color:var(--text-2)}
+.mwarn span{flex:1}
+.msubj{font:700 19px/1.3 var(--font-d);letter-spacing:-.3px;overflow-wrap:anywhere}
+.mbody{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13.5px;line-height:1.55;color:var(--text-2);
+  background:var(--field);border-radius:var(--r);padding:12px 14px;box-shadow:inset 0 0 0 1px var(--border);max-height:46vh;overflow-y:auto}
+.mact{display:flex;gap:8px}
+.mact button{flex:1;padding:11px 8px;border-radius:var(--r);background:var(--accent-soft);color:var(--accent);font-size:14px;font-weight:650;
+  box-shadow:inset 0 0 0 1px var(--border);transition:background var(--t),box-shadow var(--t)}
+.mact button:active{background:var(--accent-active)}
+@media(hover:hover){.mact button:hover{box-shadow:var(--glow-ring)}}
+.msub{display:block;font-size:12px;color:var(--text-3);margin-top:2px;overflow-wrap:anywhere}
+.msub.sel{user-select:all;-webkit-user-select:all}
+.mcid{width:100%;border:0;background:transparent;outline:none;font:500 13px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--text)}
+.mcid::placeholder{color:var(--text-3);font-family:var(--font,system-ui)}
+#mRefresh.spin svg{animation:mspin .9s linear infinite}
+@keyframes mspin{to{transform:rotate(360deg)}}
 .nbar{display:flex;align-items:center;gap:8px;padding:calc(var(--st) + 8px) 12px 6px}
 .nbar .back{display:flex;align-items:center;gap:2px;color:var(--accent);font-size:15.5px;font-weight:550}
 .nbar .back svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -821,6 +850,19 @@ input.tp-in.tp-open{box-shadow:var(--glow-ring)!important;color:var(--accent)}
     <div class="scroll" id="archive"></div>
   </section>
 
+  <section class="view" id="v-mail">
+    <div class="hd">
+      <div>
+        <h1 data-i18n="Почта">Почта</h1>
+        <p class="sub" id="mSub">Входящие</p>
+      </div>
+      <div class="grow"></div>
+      <button class="ib" id="mRefresh" aria-label="Обновить" data-i18n-aria="Обновить"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/></svg></button>
+      <button class="ib" id="bSet5" aria-label="Настройки" data-i18n-aria="Настройки"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5V21a2 2 0 11-4 0v-.1A1.6 1.6 0 008 19.4a1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H2a2 2 0 110-4h.1A1.6 1.6 0 004.6 8a1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V2a2 2 0 114 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V9a1.6 1.6 0 001.5 1H22a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z"/></svg></button>
+    </div>
+    <div class="scroll" id="mailbox"></div>
+  </section>
+
   <button class="fab" id="fab" aria-label="Новое дело" data-i18n-aria="Новое дело"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
 
   <nav class="tabbar">
@@ -835,6 +877,9 @@ input.tp-in.tp-open{box-shadow:var(--glow-ring)!important;color:var(--accent)}
     </button>
     <button class="tab" data-view="arch">
       <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 002 2h10a2 2 0 002-2V9M10 13h4"/></svg><span data-i18n="Архив">Архив</span>
+    </button>
+    <button class="tab" data-view="mail" id="tabMail" hidden>
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span data-i18n="Почта">Почта</span>
     </button>
   </nav>
 </div>
@@ -898,7 +943,7 @@ var WD=(function(){
   return out;
 })();
 var KEEP_DAYS=14;
-var APP_VERSION='v0.4';
+var APP_VERSION='v0.5';
 var BUILD='__BUILD__'; if(BUILD.charAt(0)==='_') BUILD='dev';
 function isApp(){return !!(window.navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));}
 /* цвета приоритетов фиксированы и не зависят от темы акцента */
@@ -2655,7 +2700,7 @@ function openEditor(task,pre){
   pre=pre||{};
   var isNew=!task;
   var E=task?{id:task.id,title:task.title,note:task.note,date:task.date,start:task.start,dur:task.dur,pri:task.pri,done:task.done,folder:task.folder}
-            :{id:null,title:'',note:'',date:pre.date||null,start:(pre.start!=null?pre.start:null),
+            :{id:null,title:pre.title||'',note:pre.note||'',date:pre.date||null,start:(pre.start!=null?pre.start:null),
               dur:pre.dur||S.settings.dur,pri:1,done:false,folder:pre.folder||null};
   var unsched=!(E.date&&E.start!=null);
   var srOld=(task&&task.seriesId)?seriesById(task.seriesId):null;
@@ -2867,6 +2912,7 @@ function openEditor(task,pre){
       }
     }
     save(); closeSheet(); render();
+    if(pre.onSaved) pre.onSaved(t);
   });
 
   syncPri(); syncFolder(); syncSched();
@@ -2906,6 +2952,9 @@ function openSettings(){
       '<div class="hint">'+tr('Синхронизация между устройствами')+'</div>'+
       '<div class="card" id="syncBox"></div>'+
       '<div class="hint">'+tr('Один код — один общий список. Введите его на втором устройстве, и дела будут догонять друг друга.')+'</div>'+
+      '<div class="hint">'+tr('Почта · только чтение')+'</div>'+
+      '<div class="card" id="mailBox"></div>'+
+      '<div class="hint">'+tr('Puck только читает письма: не отправляет, не удаляет и не меняет их. Вход хранится только на этом устройстве.')+'</div>'+
       '<div class="hint">'+tr('Инструменты')+'</div>'+
       '<div class="card"><div class="row"><span class="lbl">'+tr('Разгрузить дела за период')+'</span>'+
         '<button class="tb r" id="sUnload">'+tr('Открыть')+'</button></div></div>'+
@@ -3005,6 +3054,7 @@ function openSettings(){
   });
   $('#sClose',sh).addEventListener('click',closeSheet);
   renderSyncBox($('#syncBox',sh));
+  renderMailBox($('#mailBox',sh));
   syncVals();
 }
 
@@ -3273,14 +3323,15 @@ function applyTheme(){
 function setView(v){
   if(S.view==='note'&&v!=='note'&&noteId){ flushNote(); }
   S.view=v;
-  ['day','list','notes','note','arch'].forEach(function(k){ $('#v-'+k).classList.toggle('on',v===k); });
-  $('#fab').hidden=(v==='arch'||v==='note');
+  ['day','list','notes','note','arch','mail'].forEach(function(k){ $('#v-'+k).classList.toggle('on',v===k); });
+  $('#fab').hidden=(v==='arch'||v==='note'||v==='mail');
   $('#nToolbar').hidden=(v!=='note');
   document.body.classList.toggle('note-open', v==='note');
   if(v!=='note'){ closeFmt(); }
   var tabOf=(v==='note')?'notes':v;
   $$('.tab').forEach(function(b){b.classList.toggle('on',b.dataset.view===tabOf);});
   if(v==='day') placeInk();
+  if(v==='mail'&&!mailLoaded) refreshMail();
 }
 function setMode(m){
   S.settings.mode=m; save();
@@ -3405,6 +3456,267 @@ function seed(){
   vv.addEventListener('resize',upd); vv.addEventListener('scroll',upd); upd();
 })();
 
+/* ---------- correo (v0.5): Gmail y Outlook, solo lectura ----------
+   Sin servidor: Puck inicia sesión directamente desde el navegador con OAuth.
+   · Gmail: flujo de token de Google (redirección), permiso gmail.readonly. El token dura 1 h.
+   · Outlook: código de autorización + PKCE de Microsoft (sin secreto), permiso Mail.Read; se renueva solo.
+   Los ID de cliente son públicos (no son contraseñas) y se guardan en este dispositivo.
+   Los tokens se guardan solo en este dispositivo (localStorage «puck.mail»): no entran en la copia
+   de seguridad ni en la sincronización. Los correos se leen al momento y no se guardan. */
+var MKEY='puck.mail';
+var MAIL_DEF_CID={g:'',m:''};   // se pueden fijar aquí los ID de cliente para no tener que pegarlos
+var MAIL_APP={g:'Gmail',m:'Outlook'};
+var GMAIL_SCOPE='https://www.googleapis.com/auth/gmail.readonly';
+var MS_SCOPE='openid profile offline_access User.Read Mail.Read';
+var MS_AUTH='https://login.microsoftonline.com/common/oauth2/v2.0/';
+var M={g:{},m:{},used:{}}, mailList=[], mailErr={}, mailBusy=false, mailLoaded=false;
+function loadMail(){
+  try{ var r=JSON.parse(localStorage.getItem(MKEY)||'null'); if(r){ M.g=r.g||{}; M.m=r.m||{}; M.used=r.used||{}; } }catch(e){}
+}
+function saveMail(){ try{ localStorage.setItem(MKEY,JSON.stringify(M)); }catch(e){} }
+function mailCid(p){ return (M[p].cid||MAIL_DEF_CID[p]||'').trim(); }
+function mailOn(p){ return !!(p==='g'?M.g.at:M.m.rt); }
+function anyMail(){ return mailOn('g')||mailOn('m'); }
+/* dirección a la que vuelven Google y Microsoft; debe coincidir con la registrada */
+function redirectUri(){ return location.origin+location.pathname.replace(/index\.html$/,''); }
+/* OAuth solo funciona en una página web real (no dentro de un artifact ni desde file://) */
+function mailSupported(){
+  var top=true; try{ top=(window.top===window); }catch(e){ top=false; }
+  return top&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1');
+}
+function b64url(buf){
+  var s='',b=new Uint8Array(buf),i; for(i=0;i<b.length;i++) s+=String.fromCharCode(b[i]);
+  return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function randStr(n){ var a=new Uint8Array(n||32); crypto.getRandomValues(a); return b64url(a); }
+
+/* --- iniciar sesión (redirección completa: funciona también en la app instalada) --- */
+function mailConnect(p,silent){
+  var cid=mailCid(p);
+  if(!cid){ toast(tr('Сначала вставьте ID клиента')); return; }
+  var state='puck'+p+'.'+randStr(12);
+  try{ sessionStorage.setItem('puck.oauth',state); }catch(e){}
+  if(p==='g'){
+    var q=new URLSearchParams({client_id:cid,redirect_uri:redirectUri(),response_type:'token',scope:GMAIL_SCOPE,
+      include_granted_scopes:'true',state:state});
+    if(M.g.email) q.set('login_hint',M.g.email);
+    if(!silent) q.set('prompt','select_account');
+    location.assign('https://accounts.google.com/o/oauth2/v2/auth?'+q);
+    return;
+  }
+  var ver=randStr(48);
+  try{ sessionStorage.setItem('puck.pkce',ver); }catch(e){}
+  crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver)).then(function(h){
+    var q=new URLSearchParams({client_id:cid,response_type:'code',redirect_uri:redirectUri(),response_mode:'fragment',
+      scope:MS_SCOPE,state:state,code_challenge:b64url(h),code_challenge_method:'S256',prompt:'select_account'});
+    location.assign(MS_AUTH+'authorize?'+q);
+  });
+}
+function msToken(body){
+  body.client_id=mailCid('m'); body.scope=MS_SCOPE;
+  return fetch(MS_AUTH+'token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+    body:new URLSearchParams(body)}).then(function(r){ return r.json(); }).then(function(j){
+      if(!j.access_token) throw new Error(j.error_description||j.error||'token');
+      M.m.at=j.access_token; M.m.exp=Date.now()+(j.expires_in-60)*1000;
+      if(j.refresh_token) M.m.rt=j.refresh_token;
+      saveMail(); return j.access_token;
+    });
+}
+/* vuelta del inicio de sesión: los datos llegan en el fragmento (#…) de la dirección */
+function mailReturn(){
+  var h=location.hash; if(h.indexOf('state=puck')<0) return null;
+  var q=new URLSearchParams(h.slice(1)), state=q.get('state')||'', p=state.charAt(4), want=null;
+  try{ want=sessionStorage.getItem('puck.oauth'); sessionStorage.removeItem('puck.oauth'); }catch(e){}
+  history.replaceState(null,'',location.pathname+location.search);
+  if(!want||want!==state||(p!=='g'&&p!=='m')) return Promise.resolve(false);
+  if(q.get('error')){ toast(tr('Не удалось подключиться')+' ('+q.get('error')+')'); return Promise.resolve(false); }
+  if(p==='g'){
+    M.g.at=q.get('access_token'); M.g.exp=Date.now()+((+q.get('expires_in')||3600)-60)*1000; saveMail();
+    return api('g','https://gmail.googleapis.com/gmail/v1/users/me/profile').then(function(j){
+      M.g.email=j.emailAddress||M.g.email; saveMail(); return true;
+    }).catch(function(){ return true; });
+  }
+  var ver=null; try{ ver=sessionStorage.getItem('puck.pkce'); sessionStorage.removeItem('puck.pkce'); }catch(e){}
+  return msToken({grant_type:'authorization_code',code:q.get('code'),redirect_uri:redirectUri(),code_verifier:ver||''})
+    .then(function(){ return api('m','https://graph.microsoft.com/v1.0/me?$select=mail,userPrincipalName'); })
+    .then(function(j){ M.m.email=j.mail||j.userPrincipalName||''; saveMail(); return true; })
+    .catch(function(e){ toast(tr('Не удалось подключиться')); console.warn('Outlook',e); return false; });
+}
+function mailDisconnect(p){
+  var cid=M[p].cid; M[p]={cid:cid}; saveMail();
+  mailList=mailList.filter(function(x){return x.p!==p;}); delete mailErr[p];
+  syncMailTab(); renderMail();
+}
+/* token válido o error «expired» (Gmail pide volver a entrar; Outlook se renueva solo) */
+function tokenFor(p){
+  var a=M[p];
+  if(a.at&&a.exp>Date.now()) return Promise.resolve(a.at);
+  if(p==='m'&&a.rt) return msToken({grant_type:'refresh_token',refresh_token:a.rt}).catch(function(e){
+    M.m.rt=null; M.m.at=null; saveMail(); throw new Error('expired'); });
+  return Promise.reject(new Error('expired'));
+}
+function api(p,url,hdr){
+  return tokenFor(p).then(function(tok){
+    return fetch(url,{headers:Object.assign({Authorization:'Bearer '+tok},hdr||{})});
+  }).then(function(r){
+    if(r.status===401){ M[p].at=null; saveMail(); throw new Error('expired'); }
+    if(!r.ok) throw new Error('http '+r.status);
+    return r.json();
+  });
+}
+
+/* --- leer la bandeja de entrada --- */
+var MAIL_N=25;
+function hdrOf(m,n){ var h=(m.payload&&m.payload.headers)||[],i; for(i=0;i<h.length;i++) if(h[i].name.toLowerCase()===n) return h[i].value; return ''; }
+function nameOf(from){ var m=/^\s*"?([^"<]*?)"?\s*<([^>]+)>/.exec(from||''); return m?(m[1]||m[2]):(from||''); }
+function fetchGmail(){
+  var G='https://gmail.googleapis.com/gmail/v1/users/me/messages';
+  return api('g',G+'?maxResults='+MAIL_N+'&labelIds=INBOX').then(function(j){
+    return Promise.all((j.messages||[]).map(function(x){
+      return api('g',G+'/'+x.id+'?format=metadata&metadataHeaders=Subject&metadataHeaders=From').then(function(m){
+        return {p:'g',id:m.id,subject:hdrOf(m,'subject'),from:nameOf(hdrOf(m,'from')),fromAddr:hdrOf(m,'from'),
+          ts:+m.internalDate||0,snippet:decodeEnt(m.snippet||''),unread:(m.labelIds||[]).indexOf('UNREAD')>=0,
+          link:'https://mail.google.com/mail/u/'+encodeURIComponent(M.g.email||'0')+'/#all/'+m.id};
+      }).catch(function(){ return null; });
+    }));
+  }).then(function(a){ return a.filter(Boolean); });
+}
+function fetchOutlook(){
+  return api('m','https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages?$top='+MAIL_N+
+    '&$select=id,subject,from,receivedDateTime,bodyPreview,webLink,isRead&$orderby=receivedDateTime%20desc').then(function(j){
+    return (j.value||[]).map(function(m){
+      var f=(m.from&&m.from.emailAddress)||{};
+      return {p:'m',id:m.id,subject:m.subject||'',from:f.name||f.address||'',fromAddr:f.address||'',
+        ts:Date.parse(m.receivedDateTime)||0,snippet:m.bodyPreview||'',unread:!m.isRead,link:m.webLink||''};
+    });
+  });
+}
+function decodeEnt(s){ var t=document.createElement('textarea'); t.innerHTML=s; return t.value; }
+function refreshMail(){
+  if(mailBusy) return;
+  var ps=['g','m'].filter(mailOn); if(!ps.length){ mailList=[]; renderMail(); return; }
+  mailBusy=true; renderMail();
+  Promise.all(ps.map(function(p){
+    return (p==='g'?fetchGmail():fetchOutlook()).then(function(a){ delete mailErr[p]; return a; })
+      .catch(function(e){ mailErr[p]=(e&&e.message==='expired')?'expired':'error'; return mailList.filter(function(x){return x.p===p;}); });
+  })).then(function(rs){
+    mailList=[].concat.apply([],rs).sort(function(a,b){return b.ts-a.ts;});
+    mailBusy=false; mailLoaded=true; renderMail();
+  });
+}
+function fmtMailTs(ts){
+  var d=new Date(ts); if(!ts) return '';
+  if(isoOf(d)===todayISO()) return hhmm(d.getHours()*60+d.getMinutes());
+  return d.toLocaleDateString(LOCALE,{day:'numeric',month:'short'}).replace(/\.$/,'');
+}
+function renderMail(){
+  var box=$('#mailbox'); if(!box) return;
+  var ps=['g','m'].filter(mailOn);
+  $('#mSub').textContent=mailBusy?tr('Загрузка…'):(ps.length?ps.map(function(p){return M[p].email||MAIL_APP[p];}).join(' · '):tr('Входящие'));
+  $('#mRefresh').classList.toggle('spin',mailBusy);
+  if(!ps.length){
+    box.innerHTML='<div class="blank"><div class="gl">'+MAIL_ICON+'</div>'+tr('Подключите Gmail или Outlook в настройках.')+'</div>'; return;
+  }
+  var warn=ps.filter(function(p){return mailErr[p];}).map(function(p){
+    return '<div class="mwarn"><span>'+esc(MAIL_APP[p])+': '+(mailErr[p]==='expired'?tr('сеанс истёк'):tr('не удалось загрузить почту'))+'</span>'+
+      (mailErr[p]==='expired'?'<button class="tb r" data-re="'+p+'">'+tr('Подключить')+'</button>':'')+'</div>';
+  }).join('');
+  if(!mailList.length){
+    box.innerHTML=warn+(mailLoaded?'<div class="blank">'+tr('Нет писем')+'</div>':''); return;
+  }
+  box.innerHTML=warn+'<div class="nlist">'+mailList.map(function(x,i){
+    var used=M.used[x.p+':'+x.id];
+    return '<button class="ncard mcard'+(x.unread?' unread':'')+'" data-i="'+i+'">'+
+      '<div class="mh"><span class="msrc '+x.p+'">'+(x.p==='g'?'G':'O')+'</span><span class="mf">'+esc(x.from)+'</span>'+
+      (used?'<span class="mused" title="'+esc(tr('Добавлено в Puck'))+'"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span>':'')+
+      '<span class="nd">'+esc(fmtMailTs(x.ts))+'</span></div>'+
+      '<div class="nt">'+esc(x.subject||tr('Без темы'))+'</div>'+
+      (x.snippet?'<div class="np">'+esc(x.snippet.slice(0,160))+'</div>':'')+'</button>';
+  }).join('')+'</div>';
+}
+var MAIL_ICON='<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>';
+
+/* --- leer un correo y pasarlo a Puck --- */
+function mailBody(x){
+  if(x.p==='m') return api('m','https://graph.microsoft.com/v1.0/me/messages/'+encodeURIComponent(x.id)+'?$select=body',
+    {Prefer:'outlook.body-content-type="text"'}).then(function(j){ return (j.body&&j.body.content)||''; });
+  return api('g','https://gmail.googleapis.com/gmail/v1/users/me/messages/'+x.id+'?format=full').then(function(m){
+    var plain='',html='';
+    (function walk(pt){
+      if(!pt) return;
+      if(pt.body&&pt.body.data){
+        if(pt.mimeType==='text/plain'&&!plain) plain=b64dec(pt.body.data);
+        else if(pt.mimeType==='text/html'&&!html) html=b64dec(pt.body.data);
+      }
+      (pt.parts||[]).forEach(walk);
+    })(m.payload);
+    if(plain) return plain;
+    var d=new DOMParser().parseFromString(html,'text/html');   // sin ejecutar nada: solo se extrae el texto
+    return (d.body&&d.body.innerText||d.body&&d.body.textContent||'').trim();
+  });
+}
+function b64dec(s){
+  var bin=atob(s.replace(/-/g,'+').replace(/_/g,'/')), a=new Uint8Array(bin.length),i;
+  for(i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i);
+  return new TextDecoder('utf-8').decode(a);
+}
+function openMail(x){
+  var sh=openSheet(
+    '<div class="sh-h"><button class="tb" id="mClose">'+tr('Закрыть')+'</button><div class="t">'+esc(MAIL_APP[x.p])+'</div>'+
+    (x.link?'<a class="tb r" id="mOpen" href="'+esc(x.link)+'" target="_blank" rel="noopener">'+tr('Открыть')+'</a>':'<span class="tb r"></span>')+'</div>'+
+    '<div class="sh-b">'+
+      '<div class="msubj">'+esc(x.subject||tr('Без темы'))+'</div>'+
+      '<div class="hint">'+esc(x.fromAddr||x.from)+' · '+esc(new Date(x.ts).toLocaleString(LOCALE,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+'</div>'+
+      '<div class="mact" id="mAdd"><button data-k="task">'+tr('Как задачу')+'</button><button data-k="event">'+tr('Как событие')+'</button></div>'+
+      '<div class="mbody" id="mBody">'+esc(x.snippet)+'</div>'+
+    '</div>');
+  var body=x.snippet;
+  mailBody(x).then(function(t){ body=t||x.snippet; var b=$('#mBody',sh); if(b) b.textContent=body.trim().slice(0,20000); })
+    .catch(function(){});
+  $('#mClose',sh).addEventListener('click',closeSheet);
+  $$('#mAdd button',sh).forEach(function(b){b.addEventListener('click',function(){
+    var note=tr('Из письма')+' · '+MAIL_APP[x.p]+'\n'+tr('От')+': '+(x.fromAddr||x.from)+(x.link?'\n'+x.link:'')+
+      '\n\n'+String(body||'').trim().slice(0,1500);
+    var pre={title:x.subject||tr('Без темы'),note:note,onSaved:function(){ M.used[x.p+':'+x.id]=Date.now(); saveMail(); renderMail(); }};
+    if(b.dataset.k==='event'){
+      var now=new Date(), d=(S.date&&S.date>=todayISO())?S.date:todayISO();
+      pre.date=d; pre.start=(d===todayISO())?Math.min(dayMax()-60,(now.getHours()+1)*60):Math.max(dayMin(),9*60);
+    }
+    openEditor(null,pre);
+  });});
+}
+$('#mailbox').addEventListener('click',function(e){
+  var re=e.target.closest('[data-re]'); if(re){ mailConnect(re.dataset.re,true); return; }
+  var c=e.target.closest('.mcard'); if(c) openMail(mailList[+c.dataset.i]);
+});
+$('#mRefresh').addEventListener('click',refreshMail);
+$('#bSet5').addEventListener('click',openSettings);
+function syncMailTab(){
+  var on=anyMail(); $('#tabMail').hidden=!on;
+  if(!on&&S.view==='mail') setView('day');
+}
+
+/* --- sección «Correo» de Ajustes --- */
+function renderMailBox(el){
+  if(!mailSupported()){
+    el.innerHTML='<div class="row"><span class="lbl hint" style="padding:0">'+tr('Почта работает только в установленном приложении (karloxxxx.github.io/Puck).')+'</span></div>'; return;
+  }
+  el.innerHTML=['g','m'].map(function(p){
+    var on=mailOn(p);
+    return '<div class="row"><span class="lbl">'+MAIL_APP[p]+(on&&M[p].email?'<span class="msub">'+esc(M[p].email)+'</span>':'')+'</span>'+
+      '<button class="tb r" data-mc="'+p+'">'+(on?tr('Отсоединить'):tr('Подключить'))+'</button></div>'+
+      (on?'':'<div class="row"><input class="mcid" data-cid="'+p+'" placeholder="'+esc(tr('ID клиента {app}',{app:MAIL_APP[p]}))+'" value="'+esc(M[p].cid||'')+'" autocomplete="off" spellcheck="false"></div>');
+  }).join('')+
+  '<div class="row"><span class="lbl">'+tr('Адрес перенаправления')+'<span class="msub sel">'+esc(redirectUri())+'</span></span></div>';
+  $$('[data-cid]',el).forEach(function(i){ i.addEventListener('change',function(){ M[i.dataset.cid].cid=i.value.trim(); saveMail(); }); });
+  $$('[data-mc]',el).forEach(function(b){ b.addEventListener('click',function(){
+    var p=b.dataset.mc;
+    if(mailOn(p)){ mailDisconnect(p); renderMailBox(el); return; }
+    var i=$('[data-cid="'+p+'"]',el); if(i){ M[p].cid=i.value.trim(); saveMail(); }
+    mailConnect(p,false);
+  }); });
+}
+
 /* ---------- запущено как приложение? ---------- */
 if(window.navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches))
   document.documentElement.classList.add('standalone');
@@ -3425,7 +3737,13 @@ applyTheme();
   var q=new URLSearchParams(location.search), v=q.get('view'), d=q.get('date');
   if(d&&/^\d{4}-\d{2}-\d{2}$/.test(d)) S.date=d;
   if(({day:1,week:1,month:1})[q.get('cal')]) S.settings.cal=q.get('cal');
-  setView(({day:1,list:1,notes:1,arch:1})[v]?v:'day');
+  loadMail(); syncMailTab();
+  setView(({day:1,list:1,notes:1,arch:1})[v]||(v==='mail'&&anyMail())?v:'day');
+})();
+/* v0.5: vuelta de Google o Microsoft tras iniciar sesión → abrir el correo */
+(function(){
+  var r=mailReturn(); if(!r) return;
+  r.then(function(ok){ syncMailTab(); if(ok){ toast(tr('Подключено')); mailLoaded=false; setView('mail'); } });
 })();
 render();
 setMode(S.settings.mode);
