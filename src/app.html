@@ -1,4 +1,4 @@
-<title>Planly</title>
+<title>Puck</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300..800&display=swap">
@@ -898,6 +898,7 @@ var WD=(function(){
   return out;
 })();
 var KEEP_DAYS=14;
+var APP_VERSION='v0.4';
 var BUILD='__BUILD__'; if(BUILD.charAt(0)==='_') BUILD='dev';
 function isApp(){return !!(window.navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));}
 /* цвета приоритетов фиксированы и не зависят от темы акцента */
@@ -2876,7 +2877,7 @@ function openEditor(task,pre){
 function openSettings(){
   var st=S.settings;
   var sh=openSheet(
-    '<div class="sh-h"><button class="tb" id="sClose">'+tr('Закрыть')+'</button><div class="t">Planly</div><span class="tb r"></span></div>'+
+    '<div class="sh-h"><button class="tb" id="sClose">'+tr('Закрыть')+'</button><div class="t">Puck</div><span class="tb r"></span></div>'+
     '<div class="sh-b">'+
       '<div class="hint">'+tr('Тема')+'</div>'+
       '<div class="seg" id="sTheme">'+
@@ -2912,9 +2913,12 @@ function openSettings(){
       '<div class="card">'+
         '<div class="row"><span class="lbl">'+tr('Скопировать резервную копию')+'</span><button class="tb r" id="sExp">'+tr('Копировать')+'</button></div>'+
         '<div class="row"><span class="lbl">'+tr('Вставить из буфера')+'</span><button class="tb r" id="sImp">'+tr('Вставить')+'</button></div>'+
+        '<div class="row"><span class="lbl">'+tr('Сохранить копию в файл')+'</span><button class="tb r" id="sExpF">'+tr('Сохранить')+'</button></div>'+
+        '<div class="row"><span class="lbl">'+tr('Восстановить из файла')+'</span><button class="tb r" id="sImpF">'+tr('Открыть')+'</button></div>'+
       '</div>'+
+      '<input type="file" id="sImpFile" accept=".json,application/json,text/plain" hidden>'+
       '<button class="danger" id="sWipe">'+tr('Удалить все данные')+'</button>'+
-      '<div class="hint" style="text-align:center;padding-top:6px">Planly · '+tr('сборка')+' '+esc(BUILD)+'<br>'+
+      '<div class="hint" style="text-align:center;padding-top:6px">Puck '+APP_VERSION+' · '+tr('сборка')+' '+esc(BUILD)+'<br>'+
         (isApp()?tr('Запущено как приложение'):tr('Запущено как вкладка браузера'))+'</div>'+
     '</div>');
   function syncVals(){
@@ -2959,7 +2963,7 @@ function openSettings(){
   });});
   $('#sUnload',sh).addEventListener('click',function(){ closeSheet(); openUnload(); });
   $('#sExp',sh).addEventListener('click',function(){
-    var txt=JSON.stringify({tasks:S.tasks,settings:S.settings});
+    var txt=backupText();
     if(navigator.clipboard&&navigator.clipboard.writeText)
       navigator.clipboard.writeText(txt).then(function(){toast(tr('Копия в буфере обмена'));},function(){toast(tr('Не удалось скопировать'));});
     else toast(tr('Не удалось скопировать'));
@@ -2968,13 +2972,31 @@ function openSettings(){
     if(!(navigator.clipboard&&navigator.clipboard.readText)){toast(tr('Браузер не даёт читать буфер'));return;}
     navigator.clipboard.readText().then(function(txt){
       try{
-        var d=JSON.parse(txt);
-        if(!d||!Array.isArray(d.tasks))throw 0;
-        snapshot(); S.tasks=d.tasks.map(normalize);
-        if(d.settings)S.settings=normalizeSettings(Object.assign({},DEF,d.settings));
-        save();applyTheme();render();closeSheet();toast(tr('Данные восстановлены'),true);
+        restoreBackup(txt); closeSheet();
       }catch(e){toast(tr('В буфере не копия Planly'));}
     },function(){toast(tr('Нет доступа к буферу'));});
+  });
+  $('#sExpF',sh).addEventListener('click',function(){
+    try{
+      var blob=new Blob([backupText()],{type:'application/json'});
+      var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+      a.download='puck-copia-'+todayISO()+'.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); },4000);
+      toast(tr('Копия сохранена в файл'));
+    }catch(e){ toast(tr('Не удалось сохранить файл')); }
+  });
+  var impFile=$('#sImpFile',sh);
+  $('#sImpF',sh).addEventListener('click',function(){ impFile.value=''; impFile.click(); });
+  impFile.addEventListener('change',function(){
+    var f=impFile.files&&impFile.files[0]; if(!f) return;
+    var rd=new FileReader();
+    rd.onload=function(){
+      try{ restoreBackup(String(rd.result)); closeSheet(); }
+      catch(e){ toast(tr('В файле нет копии Puck')); }
+    };
+    rd.onerror=function(){ toast(tr('Не удалось прочитать файл')); };
+    rd.readAsText(f);
   });
   $('#sWipe',sh).addEventListener('click',function(){
     if(!confirm(tr('Удалить все дела и настройки?')))return;
@@ -2984,6 +3006,24 @@ function openSettings(){
   $('#sClose',sh).addEventListener('click',closeSheet);
   renderSyncBox($('#syncBox',sh));
   syncVals();
+}
+
+/* ---------- резервная копия (v0.4: полная — дела, папки, заметки, повторы, настройки) ---------- */
+function backupText(){
+  return JSON.stringify({app:'puck',v:1,exported:new Date().toISOString(),
+    tasks:S.tasks,folders:S.folders,notes:S.notes,series:S.series,settings:S.settings});
+}
+/* принимает и полную копию, и старую (только tasks + settings); бросает исключение, если это не копия */
+function restoreBackup(txt){
+  var d=JSON.parse(txt);
+  if(!d||!Array.isArray(d.tasks)) throw 0;
+  snapshot();
+  S.tasks=d.tasks.map(normalize);
+  if(Array.isArray(d.folders)){ S.folders=d.folders.filter(function(f){return f&&f.id&&f.name;}); normFolders(); }
+  if(Array.isArray(d.notes)) S.notes=d.notes.map(normalizeNote);
+  if(Array.isArray(d.series)) S.series=d.series.map(normalizeSeries);
+  if(d.settings) S.settings=normalizeSettings(Object.assign({},DEF,d.settings));
+  save(); applyTheme(); render(); toast(tr('Данные восстановлены'),true);
 }
 
 /* ---------- синхронизация ---------- */
@@ -3370,6 +3410,8 @@ if(window.navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: s
   document.documentElement.classList.add('standalone');
 
 /* ---------- init ---------- */
+/* v0.4: просим браузер не удалять данные при нехватке места (Android Chrome даёт это установленным PWA) */
+try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(function(){}); }catch(e){}
 if(!localStorage.getItem(KEY)) seed();
 translateStatic();
 load();

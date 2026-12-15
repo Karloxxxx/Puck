@@ -2,6 +2,15 @@
 
 Puck parte de [Planly](https://github.com/drkokorev/Planly) v1.0.3 (MIT, © 2026 Daniil Kokorev).
 
+## v0.4 — Puck como app instalable en Android (PWA)
+- Manifiesto de la app renombrado a «Puck», en español, con colores oscuros (fondo y barra de estado #050506) y pantalla completa sin barra del navegador.
+- Iconos nuevos con los colores de Puck (fondo casi negro, bloque verde del acento por defecto) e iconos «maskable» de 192 y 512 px para que Android los recorte bien.
+- Service worker: guarda la app para usarla sin conexión, también la tipografía Manrope; página «Sin conexión» en español, inglés e italiano. Cada compilación cambia la versión de caché, y la app avisa de que hay versión nueva.
+- La app pide al navegador almacenamiento persistente, para que Android no borre los datos si falta espacio.
+- Copia de seguridad: ahora incluye también carpetas, notas y eventos repetitivos (antes solo tareas y ajustes). Nuevas opciones «Guardar copia en un archivo» y «Restaurar desde un archivo». Las copias antiguas siguen pudiéndose restaurar.
+- Ajustes muestran «Puck v0.4» en lugar de «Planly».
+- Publicación en GitHub Pages desde la rama `gh-pages`, con el contenido de `dist/` que genera `build.sh`.
+
 ## v0.3.1 — Ajustes del calendario e idiomas
 - El botón «Hoy» cambia según la vista: «Hoy» en Día, «Esta semana» en Semana y «Este mes» en Mes.
 - Vista Mes: la cuadrícula se ajusta al alto disponible para que se vean todas las semanas del mes; los eventos visibles por día dependen del espacio y el resto se resume en «+N más».

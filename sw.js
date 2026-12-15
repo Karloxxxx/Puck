@@ -1,34 +1,33 @@
-/* Planly service worker: офлайн-кэш оболочки приложения. */
-const CACHE = 'planly-v1';
+/* Service worker de Puck: guarda la app para usarla sin conexión.
+   La versión de caché (puck-v1) la sustituye build.sh en dist/sw.js por una marca de tiempo. */
+const CACHE = 'puck-v1';
+const FONT_CACHE = 'puck-fonts-v1';   // Manrope de Google Fonts: se guarda la primera vez que carga
 const ASSETS = [
   './', './index.html', './manifest.json',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png'
+  './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png',
+  './icons/icon-maskable-192.png', './icons/icon-maskable-512.png'
 ];
+const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 const OFFLINE_PAGE = `<!doctype html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Planly</title><style>
-:root{color-scheme:light dark;--bg:#f2f2f7;--text:#0b0b0c;--text2:#6c6c70;--accent:#17a05e;--chip:rgba(120,120,128,.12)}
-@media(prefers-color-scheme:dark){:root{--bg:#000;--text:#fff;--text2:#98989f;--accent:#30d97f;--chip:rgba(120,120,128,.22)}}
+<title>Puck</title><style>
+:root{color-scheme:dark;--bg:#050506;--text:#ececf0;--text2:#8e8e96;--accent:#34d38d}
 body{margin:0;min-height:100dvh;display:grid;place-items:center;background:var(--bg);color:var(--text);
-font:15px/1.45 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;text-align:center;padding:24px}
-.gl{width:56px;height:56px;border-radius:50%;background:var(--chip);display:grid;place-items:center;margin:0 auto 16px;font-size:26px}
+font:15px/1.45 system-ui,sans-serif;text-align:center;padding:24px}
 h1{font-size:20px;margin:0 0 8px;font-weight:600}
 p{color:var(--text2);margin:0 0 20px;max-width:280px}
 code{font-size:12px;color:var(--text2);word-break:break-all}
-button{background:var(--accent);color:#fff;border:0;border-radius:12px;padding:13px 22px;font:600 15px system-ui}
-</style></head><body><div><div class="gl">⚡</div>
+button{background:var(--accent);color:#03170d;border:0;border-radius:12px;padding:13px 22px;font:600 15px system-ui}
+</style></head><body><div>
 <h1 id="h"></h1><p id="p"></p>
 <button id="b" onclick="location.reload()"></button>
 <p style="margin-top:20px"><code id="u"></code></p></div>
 <script>
-var M={ru:['Нет связи с сервером','Planly не смог загрузиться. Проверьте интернет и попробуйте снова.','Повторить'],
- en:['No connection','Planly could not load. Check your internet and try again.','Retry'],
- es:['Sin conexión','Planly no pudo cargarse. Comprueba tu conexión e inténtalo de nuevo.','Reintentar'],
- de:['Keine Verbindung','Planly konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.','Erneut versuchen'],
- zh:['无法连接服务器','Planly 无法加载。请检查网络后重试。','重试'],
- hi:['सर्वर से कनेक्शन नहीं','Planly लोड नहीं हो सका। इंटरनेट जाँचें और फिर कोशिश करें।','फिर कोशिश करें']};
-var l=((navigator.languages&&navigator.languages[0])||navigator.language||'en').slice(0,2), m=M[l]||M.en;
+var M={es:['Sin conexión','Puck no pudo cargarse. Comprueba tu conexión e inténtalo de nuevo.','Reintentar'],
+ en:['No connection','Puck could not load. Check your internet and try again.','Retry'],
+ it:['Nessuna connessione','Puck non è riuscito a caricarsi. Controlla la connessione e riprova.','Riprova']};
+var l=((navigator.languages&&navigator.languages[0])||navigator.language||'es').slice(0,2), m=M[l]||M.es;
 document.documentElement.lang=l; document.getElementById('h').textContent=m[0];
 document.getElementById('p').textContent=m[1]; document.getElementById('b').textContent=m[2];
 document.getElementById('u').textContent=location.href;
@@ -41,18 +40,32 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== FONT_CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
+  // tipografía: primero la copia guardada, si no hay se descarga y se guarda
+  if (FONT_HOSTS.includes(url.hostname)) {
+    e.respondWith(
+      caches.open(FONT_CACHE).then(c => c.match(e.request).then(hit => hit ||
+        fetch(e.request).then(res => {
+          if (res.ok || res.type === 'opaque') c.put(e.request, res.clone()).catch(() => {});
+          return res;
+        })
+      ))
+    );
+    return;
+  }
+  // otros orígenes (p. ej. sincronización): sin caché
+  if (url.origin !== self.location.origin) return;
   e.respondWith(
     fetch(e.request)
       .then(res => {
-        // в кэш кладём только удачные ответы со своего origin,
-        // иначе туда попадают страницы ошибок и приложение «залипает» на них
+        // solo se guardan respuestas correctas del propio sitio
         if (res.ok && res.type === 'basic') {
           const copy = res.clone();
           caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
