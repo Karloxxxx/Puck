@@ -55,6 +55,23 @@ Ajustes → *Correo · solo lectura* → pega el ID de cliente de Gmail u Outloo
 Aparece la pestaña **Correo** con los últimos 25 correos de cada bandeja de entrada.
 Toca un correo para leerlo y pulsa *Como tarea* (va a la lista, sin fecha) o *Como evento* (abre el editor con fecha y hora).
 
+## Detección automática
+
+Cada vez que abres Puck (o la pestaña Correo) se revisan los correos nuevos:
+
+- **Eventos**: entrevistas, ferias, jornadas, charlas, reuniones, exámenes… con fecha (y hora si aparece).
+- **Tareas**: horas solicitadas o reservas (gimnasio), pedidos en camino, tarjetas de embarque. Van a la lista de Tareas.
+- **Recordatorios**: plazos («antes del 20 de diciembre»). Se ponen el día anterior a las 9:00, urgentes.
+
+Se ignoran el spam, las Promociones de Gmail y los remitentes de Ajustes → *Remitentes ignorados*. Formato de cada línea:
+
+```
+amazon: pedido, envío, seguimiento, entrega
+```
+
+Remitente (parte de la dirección) y, tras los dos puntos, palabras del asunto que hacen que ese correo sí cuente.
+Sin dos puntos se ignora siempre. Los correos con ofertas en el asunto nunca se programan.
+
 ## Limitaciones
 
 - Gmail da un acceso de 1 hora; cuando caduca, Puck muestra «la sesión ha caducado» y basta con pulsar *Conectar*
@@ -62,3 +79,6 @@ Toca un correo para leerlo y pulsa *Como tarea* (va a la lista, sin fecha) o *Co
   si no abres Puck en unas 24 horas.
 - Los correos no se guardan en Puck: se leen al abrir la pestaña. Sin conexión no se ven.
 - Solo bandeja de entrada y los 25 más recientes de cada cuenta.
+- La revisión solo ocurre con Puck abierto (no hay servidor que mire el correo de fondo). Con Gmail, además, solo mientras el acceso de 1 hora siga vigente.
+- La detección es por reglas: puede fallar con correos redactados de forma rara. Todo lo creado aparece en «Detectado en el correo» con *Deshacer*.
+- Puck no tiene todavía avisos (notificaciones): los recordatorios son elementos urgentes en el calendario.

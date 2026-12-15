@@ -255,6 +255,24 @@ button:focus-visible,[role="button"]:focus-visible,.drow:focus-visible{outline:n
   box-shadow:inset 0 0 0 1px var(--border);transition:background var(--t),box-shadow var(--t)}
 .mact button:active{background:var(--accent-active)}
 @media(hover:hover){.mact button:hover{box-shadow:var(--glow-ring)}}
+.msec{font-size:11.5px;font-weight:650;color:var(--text-3);text-transform:uppercase;letter-spacing:.6px;padding:14px 4px 2px}
+.dlist{display:flex;flex-direction:column;margin-top:6px;background:var(--surface);border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--border),var(--hl);overflow:hidden}
+.ditem{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.ditem+.ditem{border-top:1px solid var(--border)}
+.ditem .tb{min-width:0;font-size:13.5px}
+.ditem .tb.dim{color:var(--text-3);padding-left:6px}
+.dkind{flex:none;min-width:86px;text-align:center;font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:var(--r-pill);background:var(--chip-2);color:var(--text-2)}
+.dkind.event{background:var(--accent-soft);color:var(--accent)}
+.dkind.remind{color:var(--pri-urgent);box-shadow:inset 0 0 0 1px var(--border)}
+.dtx{flex:1;min-width:0}
+.dtx .dt{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dtx .dd{font-size:12px;color:var(--text-3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mign{display:block;margin:14px auto 0;font-size:12.5px;font-weight:600;color:var(--text-3);padding:6px 12px}
+.mrules{display:block;width:100%;min-height:150px;border:0;border-top:1px solid var(--border);background:transparent;outline:none;resize:vertical;
+  padding:10px 14px;font:500 12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--text)}
+.mrh{padding:4px 14px 12px}
+#mRulesRow .chev{transition:transform var(--t)}
+#mRulesRow.open .chev{transform:rotate(180deg)}
 .msub{display:block;font-size:12px;color:var(--text-3);margin-top:2px;overflow-wrap:anywhere}
 .msub.sel{user-select:all;-webkit-user-select:all}
 .mcid{width:100%;border:0;background:transparent;outline:none;font:500 13px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--text)}
@@ -3469,9 +3487,9 @@ var MAIL_APP={g:'Gmail',m:'Outlook'};
 var GMAIL_SCOPE='https://www.googleapis.com/auth/gmail.readonly';
 var MS_SCOPE='openid profile offline_access User.Read Mail.Read';
 var MS_AUTH='https://login.microsoftonline.com/common/oauth2/v2.0/';
-var M={g:{},m:{},used:{}}, mailList=[], mailErr={}, mailBusy=false, mailLoaded=false;
+var M={g:{},m:{},used:{},seen:{},det:{}}, mailList=[], mailErr={}, mailBusy=false, mailLoaded=false, showIgnored=false;
 function loadMail(){
-  try{ var r=JSON.parse(localStorage.getItem(MKEY)||'null'); if(r){ M.g=r.g||{}; M.m=r.m||{}; M.used=r.used||{}; } }catch(e){}
+  try{ var r=JSON.parse(localStorage.getItem(MKEY)||'null'); if(r){ M.g=r.g||{}; M.m=r.m||{}; M.used=r.used||{}; M.seen=r.seen||{}; M.det=r.det||{}; } }catch(e){}
 }
 function saveMail(){ try{ localStorage.setItem(MKEY,JSON.stringify(M)); }catch(e){} }
 function mailCid(p){ return (M[p].cid||MAIL_DEF_CID[p]||'').trim(); }
@@ -3576,6 +3594,7 @@ function fetchGmail(){
       return api('g',G+'/'+x.id+'?format=metadata&metadataHeaders=Subject&metadataHeaders=From').then(function(m){
         return {p:'g',id:m.id,subject:hdrOf(m,'subject'),from:nameOf(hdrOf(m,'from')),fromAddr:hdrOf(m,'from'),
           ts:+m.internalDate||0,snippet:decodeEnt(m.snippet||''),unread:(m.labelIds||[]).indexOf('UNREAD')>=0,
+          promo:(m.labelIds||[]).indexOf('CATEGORY_PROMOTIONS')>=0,
           link:'https://mail.google.com/mail/u/'+encodeURIComponent(M.g.email||'0')+'/#all/'+m.id};
       }).catch(function(){ return null; });
     }));
@@ -3602,6 +3621,7 @@ function refreshMail(){
   })).then(function(rs){
     mailList=[].concat.apply([],rs).sort(function(a,b){return b.ts-a.ts;});
     mailBusy=false; mailLoaded=true; renderMail();
+    return scanMail(mailList).catch(function(e){ console.warn('scan',e); }).then(renderMail);
   });
 }
 function fmtMailTs(ts){
@@ -3621,18 +3641,22 @@ function renderMail(){
     return '<div class="mwarn"><span>'+esc(MAIL_APP[p])+': '+(mailErr[p]==='expired'?tr('сеанс истёк'):tr('не удалось загрузить почту'))+'</span>'+
       (mailErr[p]==='expired'?'<button class="tb r" data-re="'+p+'">'+tr('Подключить')+'</button>':'')+'</div>';
   }).join('');
-  if(!mailList.length){
-    box.innerHTML=warn+(mailLoaded?'<div class="blank">'+tr('Нет писем')+'</div>':''); return;
+  var rules=mailRules(), nIgn=0;
+  var vis=mailList.map(function(x,i){ var ig=mailIgnored(x,rules); if(ig) nIgn++; return {x:x,i:i,ig:ig}; })
+    .filter(function(o){ return showIgnored||!o.ig; });
+  var ign=nIgn?'<button class="mign" id="mIgn">'+(showIgnored?tr('Скрыть игнорируемые'):tr('Игнорируется: {n}',{n:nIgn}))+'</button>':'';
+  if(!vis.length){
+    box.innerHTML=warn+detHTML()+(mailLoaded?'<div class="blank">'+tr('Нет писем')+'</div>':'')+ign; return;
   }
-  box.innerHTML=warn+'<div class="nlist">'+mailList.map(function(x,i){
-    var used=M.used[x.p+':'+x.id];
+  box.innerHTML=warn+detHTML()+'<div class="nlist">'+vis.map(function(o){
+    var x=o.x, i=o.i, k=x.p+':'+x.id, used=M.used[k]||(M.det[k]&&M.det[k].taskId);
     return '<button class="ncard mcard'+(x.unread?' unread':'')+'" data-i="'+i+'">'+
       '<div class="mh"><span class="msrc '+x.p+'">'+(x.p==='g'?'G':'O')+'</span><span class="mf">'+esc(x.from)+'</span>'+
       (used?'<span class="mused" title="'+esc(tr('Добавлено в Puck'))+'"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span>':'')+
       '<span class="nd">'+esc(fmtMailTs(x.ts))+'</span></div>'+
       '<div class="nt">'+esc(x.subject||tr('Без темы'))+'</div>'+
       (x.snippet?'<div class="np">'+esc(x.snippet.slice(0,160))+'</div>':'')+'</button>';
-  }).join('')+'</div>';
+  }).join('')+'</div>'+ign;
 }
 var MAIL_ICON='<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>';
 
@@ -3687,6 +3711,9 @@ function openMail(x){
 }
 $('#mailbox').addEventListener('click',function(e){
   var re=e.target.closest('[data-re]'); if(re){ mailConnect(re.dataset.re,true); return; }
+  var b=e.target.closest('[data-undo],[data-acc],[data-dis]');
+  if(b){ if(b.dataset.acc) acceptDet(b.dataset.acc); else undoDet(b.dataset.undo||b.dataset.dis); return; }
+  if(e.target.closest('#mIgn')){ showIgnored=!showIgnored; renderMail(); return; }
   var c=e.target.closest('.mcard'); if(c) openMail(mailList[+c.dataset.i]);
 });
 $('#mRefresh').addEventListener('click',refreshMail);
@@ -3694,6 +3721,243 @@ $('#bSet5').addEventListener('click',openSettings);
 function syncMailTab(){
   var on=anyMail(); $('#tabMail').hidden=!on;
   if(!on&&S.view==='mail') setView('day');
+}
+
+/* ---------- correo → citas (v0.6): reglas fijas, sin IA ni servicios externos ----------
+   1) Filtro: se ignoran remitentes de la lista de reglas, salvo que el asunto o el texto
+      contengan alguna de sus palabras de excepción (p. ej. Amazon solo si habla del pedido).
+      Gmail: también se ignoran las «Promociones»; la carpeta de spam nunca se lee (solo Recibidos).
+   2) Tipo: recordatorio (plazo: «antes del…», «fecha límite»…), evento (entrevista, feria, jornada…
+      con fecha) o tarea (reserva o solicitud: «se ha solicitado una hora», pedidos en camino…).
+   3) Fecha y hora en español (y algo de inglés): «18 de diciembre», «18/12», «el jueves», «mañana»,
+      «a las 10:30», «de 10 a 12 h». Sin fecha clara no se programa ningún evento. */
+var MAIL_RULES_DEF=[
+  'patreon.com',
+  'edreams',
+  'juegosonce.es',
+  'once.es',
+  'idealista.com: mensaje, te ha escrito, respondido, contactado, visita, tu búsqueda, búsqueda guardada, alerta',
+  'ryanair.com: tu reserva, confirmación de reserva, tarjeta de embarque, check-in, itinerario, cambio de vuelo, vuelo cancelado, reembolso',
+  'aliexpress: pedido, envío, enviado, seguimiento, entrega, reparto, en camino, devolución, reembolso',
+  'amazon: pedido, envío, enviado, seguimiento, entrega, reparto, en camino, devolución, reembolso'
+].join('\n');
+function parseRules(txt){
+  return String(txt==null?MAIL_RULES_DEF:txt).split('\n').map(function(l){
+    l=l.trim(); if(!l||l.charAt(0)==='#') return null;
+    var i=l.indexOf(':'), who=(i<0?l:l.slice(0,i)).trim().toLowerCase();
+    var keep=i<0?[]:l.slice(i+1).split(',').map(function(w){return fold(w.trim());}).filter(Boolean);
+    return who?{who:who,keep:keep}:null;
+  }).filter(Boolean);
+}
+/* minúsculas y sin tildes, para comparar palabras */
+function fold(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
+/* ¿se ignora este correo? devuelve el remitente de la regla o '' */
+var OFFER_RE=/\b(oferta|ofertas|descuento|rebaja|rebajas|promo|promocion|cupon|chollo|black friday|cyber monday|ahorra|gratis|sorteo|sale|deal|% ?dto)\b|\d+ ?%|\d+ ?€ ?!|desde \d+ ?€/;
+function isOffer(x){ return OFFER_RE.test(fold(x.subject||'')); }
+function mailIgnored(x,rules){
+  if(x.promo) return 'promo';
+  /* las palabras de excepción se buscan solo en el asunto: los correos de ofertas también hablan de «pedidos» */
+  var from=String(x.fromAddr||x.from||'').toLowerCase(), txt=fold(x.subject||'');
+  for(var i=0;i<rules.length;i++){
+    var r=rules[i]; if(from.indexOf(r.who)<0) continue;
+    if(!isOffer(x)&&r.keep.some(function(w){return txt.indexOf(w)>=0;})) return '';
+    return r.who;
+  }
+  return '';
+}
+
+var MONTHS={enero:1,ene:1,january:1,jan:1,febrero:2,feb:2,february:2,marzo:3,mar:3,march:3,abril:4,abr:4,april:4,apr:4,
+  mayo:5,may:5,junio:6,jun:6,june:6,julio:7,jul:7,july:7,agosto:8,ago:8,august:8,aug:8,
+  septiembre:9,setiembre:9,sep:9,sept:9,september:9,octubre:10,oct:10,october:10,noviembre:11,nov:11,november:11,
+  diciembre:12,dic:12,december:12,dec:12};
+var WDAYS={domingo:0,lunes:1,martes:2,miercoles:3,jueves:4,viernes:5,sabado:6,
+  sunday:0,monday:1,tuesday:2,wednesday:3,thursday:4,friday:5,saturday:6};
+var MON_RE='(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre|january|february|march|april|june|july|august|september|october|november|december|ene|feb|mar|abr|may|jun|jul|ago|sept?|oct|nov|dic|jan|apr|aug|dec)\\.?';
+var WD_RE='(lunes|martes|miercoles|jueves|viernes|sabado|domingo|monday|tuesday|wednesday|thursday|friday|saturday|sunday)';
+function mkDate(y,m,d){ var dt=new Date(y,m-1,d); return (dt.getMonth()===m-1&&dt.getDate()===d)?dt:null; }
+/* año que falta: el que deja la fecha más cerca por delante del correo (hasta 2 meses atrás vale) */
+function guessYear(m,d,ref){
+  var y=ref.getFullYear(), dt=mkDate(y,m,d); if(!dt) return null;
+  if(dt<new Date(ref.getFullYear(),ref.getMonth(),ref.getDate()-60)) dt=mkDate(y+1,m,d);
+  return dt;
+}
+/* todas las fechas del texto (ya plegado), con su posición */
+function findDates(t,ref){
+  var out=[],m,re;
+  function add(i,len,dt){ if(dt) out.push({i:i,end:i+len,d:dt}); }
+  re=new RegExp('(?:'+WD_RE+',?\\s+)?(\\d{1,2})(?:\\s+de)?\\s+'+MON_RE+'(?:\\s+(?:de(?:l)?\\s+)?(\\d{4}))?','g');
+  while((m=re.exec(t))){ var mo=MONTHS[m[3].replace('.','')], d=+m[2];
+    add(m.index,m[0].length,m[4]?mkDate(+m[4],mo,d):guessYear(mo,d,ref)); }
+  re=new RegExp(MON_RE+'\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(\\d{4}))?','g');
+  while((m=re.exec(t))){ var mo2=MONTHS[m[1].replace('.','')];
+    if(!/^\d/.test(t.slice(Math.max(0,m.index-4),m.index).trim().slice(-1)))
+      add(m.index,m[0].length,m[3]?mkDate(+m[3],mo2,+m[2]):guessYear(mo2,+m[2],ref)); }
+  re=/(?:^|[^\d\/.:-])(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?(?![\d\/.:-]*\d)/g;
+  while((m=re.exec(t))){
+    var y=m[3]?(m[3].length===2?2000+(+m[3]):+m[3]):0, dd=+m[1], mm=+m[2];
+    if(mm>12) continue;
+    var at=m.index+m[0].indexOf(m[1]);
+    if(/\d\s*$/.test(t.slice(0,at))) continue;
+    if(!y&&/[.]/.test(m[0])&&!/[\/-]/.test(m[0])) continue;      // «10.30» es una hora
+    add(at,m[0].length-(at-m.index),y?mkDate(y,mm,dd):guessYear(mm,dd,ref)); }
+  re=/(\d{4})-(\d{2})-(\d{2})/g;
+  while((m=re.exec(t))) add(m.index,m[0].length,mkDate(+m[1],+m[2],+m[3]));
+  re=/\b(pasado manana|manana|hoy|tomorrow|today)\b/g;
+  while((m=re.exec(t))){
+    if(m[1]==='manana'&&/\b(de|por|esta|la)\s+$/.test(t.slice(Math.max(0,m.index-6),m.index))) continue;  // «por la mañana»
+    var k={hoy:0,today:0,manana:1,tomorrow:1,'pasado manana':2}[m[1]];
+    add(m.index,m[0].length,new Date(ref.getFullYear(),ref.getMonth(),ref.getDate()+k)); }
+  re=new RegExp('\\b(?:el|este|proximo|next|on)\\s+'+WD_RE+'(?!\\s*,?\\s*\\d)','g');
+  while((m=re.exec(t))){
+    var w=WDAYS[m[1]], diff=(w-ref.getDay()+7)%7||7;
+    add(m.index,m[0].length,new Date(ref.getFullYear(),ref.getMonth(),ref.getDate()+diff)); }
+  /* quitar solapes: se queda la coincidencia más larga */
+  out.sort(function(a,b){return a.i-b.i||(b.end-b.i)-(a.end-a.i);});
+  return out.filter(function(x,k){ for(var j=0;j<k;j++) if(out[j].i<=x.i&&out[j].end>=x.end&&out[j]!==x) return false; return true; });
+}
+/* horas: «a las 10», «10:30», «10.30 h», «18h», «de 10 a 12», «10:00-11:30», «6 pm» */
+function findTimes(t){
+  var out=[],m,re=/(?:\b(?:a\s+las|a\s+la|de\s+las|desde\s+las|at)\s+)?\b([01]?\d|2[0-3])(?:[:.h]([0-5]\d))?\s*(h\b|horas\b|hrs?\b|am\b|pm\b|a\.\s?m\.|p\.\s?m\.)?(?:\s*(?:-|–|a|hasta(?:\s+las)?|to)\s*([01]?\d|2[0-3])(?:[:.h]([0-5]\d))?\s*(h\b|horas\b|am\b|pm\b)?)?/g;
+  while((m=re.exec(t))){
+    var full=m[0], intro=/^(a\s+la|de\s+las|desde\s+las|at)/.test(full.trim());
+    var unit=m[3]||m[6]||m[5];
+    if(!(m[2]||unit||intro)) continue;                  // un número suelto no es una hora
+    if(/[\/-]\s*$/.test(t.slice(Math.max(0,m.index-1),m.index))&&!intro) continue;   // parte de una fecha
+    if(m[2]&&full.indexOf('.')>=0&&/\d[.]\d{2}[.\/]/.test(t.slice(m.index,m.index+full.length+3))) continue;
+    var h=+m[1], mi=+(m[2]||0), pm=/p/.test(m[3]||''), am=/a/.test(m[3]||'');
+    if(pm&&h<12) h+=12; if(am&&h===12) h=0;
+    var s=h*60+mi, e=null;
+    if(m[4]!=null){ var h2=+m[4]; if((pm||/p/.test(m[6]||''))&&h2<12) h2+=12; e=h2*60+(+(m[5]||0)); if(e<=s) e=null; }
+    if(!m[2]&&!intro&&!/h|hora|hr|am|pm|a\.|p\.|\d/.test(unit||'')) continue;
+    out.push({i:m.index,start:s,end:e});
+  }
+  return out;
+}
+var KW_REMIND=['antes del','antes de las','fecha limite','plazo','hasta el','no mas tarde','ultimo dia','vence','caduca','tienes que enviar','debes enviar','tienes que mandar','recuerda enviar','deadline','due by','no later than'];
+var KW_EVENT=['entrevista','interview','feria','jornada','evento','congreso','conferencia','charla','seminario','taller','webinar',
+  'reunion','meeting','sesion informativa','convocatoria','presentacion','examen','graduacion','inauguracion','acto de','ceremonia',
+  'cita ','tu cita','tienes una cita','videollamada','event'];
+var KW_TASK=['se ha solicitado','has solicitado','hora solicitada','solicitud de hora','tu reserva','has reservado','reserva confirmada',
+  'reserva realizada','gimnasio','gym','pedido','envio','entrega','seguimiento','en camino','tarjeta de embarque','check-in'];
+function hasAny(t,kws){ for(var i=0;i<kws.length;i++){ var k=t.indexOf(kws[i]); if(k>=0) return {k:kws[i],i:k}; } return null; }
+/* elige la fecha más cercana a la palabra clave (o la primera) que no sea pasada */
+function pickDate(dates,near,today){
+  var fut=dates.filter(function(x){return x.d>=today;}); if(!fut.length) return null;
+  if(near==null) return fut[0];
+  return fut.slice().sort(function(a,b){return Math.abs(a.i-near)-Math.abs(b.i-near);})[0];
+}
+/* analiza un correo → {kind:'event'|'task'|'remind', date, start, dur, why} o null */
+function detectMail(x,today){
+  if(isOffer(x)) return null;                                     // publicidad: no se programa nada
+  today=today||new Date(); today=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+  var ref=x.ts?new Date(x.ts):today; ref=new Date(ref.getFullYear(),ref.getMonth(),ref.getDate());
+  var subj=fold(x.subject||'').replace(/^((re|rv|fw|fwd|reenviar)\s*:\s*)+/,'');
+  var t=subj+' \n '+fold(x.body||x.snippet||'').replace(/\s+/g,' ').slice(0,4000);
+  var dates=findDates(t,ref), times=findTimes(t);
+  function timeNear(d){
+    if(!d) return null;
+    var c=times.filter(function(z){return z.i>=d.i-60&&z.i<=d.end+80;});
+    c.sort(function(a,b){return Math.abs(a.i-d.end)-Math.abs(b.i-d.end);});
+    return c[0]||null;
+  }
+  var r=hasAny(t,KW_REMIND), ev=hasAny(t,KW_EVENT), tk=hasAny(t,KW_TASK);
+  if(r){
+    var dr=pickDate(dates,r.i,today);
+    if(dr&&Math.abs(dr.i-r.i)<120) return {kind:'remind',date:isoOf(dr.d),start:null,dur:15,why:r.k};
+  }
+  if(ev){
+    var de=pickDate(dates,ev.i,today);
+    if(de){ var te=timeNear(de)||(times.length===1?times[0]:null);
+      return {kind:'event',date:isoOf(de.d),start:te?te.start:null,dur:te&&te.end?te.end-te.start:60,why:ev.k}; }
+  }
+  if(tk){
+    var dt=pickDate(dates,tk.i,today), tt=dt?timeNear(dt):null;
+    return {kind:'task',date:dt?isoOf(dt.d):null,start:tt?tt.start:null,dur:tt&&tt.end?tt.end-tt.start:60,why:tk.k};
+  }
+  return null;
+}
+
+/* --- programar lo detectado --- */
+var KIND_N={event:'Событие',task:'Задача',remind:'Напоминание'};
+function mailRules(){ return parseRules(S.settings.mailRules); }
+function mailAuto(){ return S.settings.mailAuto!==false; }
+function cleanSubj(s){ return String(s||'').replace(/^\s*((re|rv|fw|fwd|reenviar)\s*:\s*)+/i,'').trim()||tr('Без темы'); }
+function shortDate(iso,start){ return fmtDayShort(iso)+(start!=null?' '+hhmm(start):''); }
+/* convierte lo detectado en un elemento de Puck (sin guardarlo) */
+function itemFromDet(x,d){
+  var title=cleanSubj(x.subject), t=normalize({id:uid()});
+  t.note=tr('Из письма')+' · '+MAIL_APP[x.p]+'\n'+tr('От')+': '+(x.fromAddr||x.from)+(x.link?'\n'+x.link:'')+
+    '\n\n'+String(x.body||x.snippet||'').trim().slice(0,1500);
+  if(d.kind==='event'){
+    t.title=title+(d.start==null?' ('+tr('время уточнить')+')':'');
+    t.date=d.date; t.dur=Math.max(15,Math.min(12*60,d.dur||60));
+    t.start=Math.max(0,Math.min(24*60-t.dur,d.start==null?Math.max(dayMin(),9*60):d.start));
+    t.pri=2;
+  }else if(d.kind==='remind'){
+    /* recordatorio: el día anterior al plazo (o el mismo si ya es mañana), a primera hora y urgente */
+    var day=d.date>addDays(todayISO(),1)?addDays(d.date,-1):d.date;
+    t.title=tr('До {d}',{d:fmtDayShort(d.date)})+': '+title;
+    t.date=day; t.start=Math.max(dayMin(),9*60); t.dur=15; t.pri=URGENT;
+  }else{
+    t.title=title+(d.date?' · '+shortDate(d.date,d.start):'');
+    t.date=null; t.start=null; t.pri=1;
+    var same=backlogList().filter(function(z){return z.pri===t.pri;}); t.ord=same.length;
+  }
+  return t;
+}
+function addDet(key){
+  var d=M.det[key]; if(!d||d.taskId) return;
+  var t=itemFromDet(d.mail,d); S.tasks.push(t); d.taskId=t.id; d.state='added';
+}
+function undoDet(key){
+  var d=M.det[key]; if(!d) return;
+  if(d.taskId) S.tasks=S.tasks.filter(function(t){return t.id!==d.taskId;});
+  d.taskId=null; d.state='dismissed'; saveMail(); save(); render(); renderMail();
+}
+function acceptDet(key){ addDet(key); saveMail(); save(); render(); renderMail(); toast(tr('Добавлено в Puck')); }
+/* revisa los correos nuevos: filtra, lee el texto, detecta y (si está activado) programa */
+function scanMail(list){
+  var rules=mailRules();
+  M.seen=M.seen||{}; M.det=M.det||{};
+  var fresh=list.filter(function(x){ var k=x.p+':'+x.id; return !M.seen[k]&&!M.used[k]&&!mailIgnored(x,rules); });
+  if(!fresh.length) return Promise.resolve(0);
+  return Promise.all(fresh.map(function(x){
+    return mailBody(x).then(function(b){ x.body=b; },function(){ x.body=null; }).then(function(){
+      if(x.body==null) return 0;                                   // sin texto: se reintentará la próxima vez
+      var k=x.p+':'+x.id; M.seen[k]=Date.now();
+      if(mailIgnored(x,rules)) return 0;
+      var d=detectMail(x,new Date()); if(!d) return 0;
+      d.mail={p:x.p,id:x.id,subject:x.subject,from:x.from,fromAddr:x.fromAddr,link:x.link,snippet:x.snippet,body:String(x.body).slice(0,1500),ts:x.ts};
+      d.state='pending'; d.at=Date.now(); M.det[k]=d;
+      if(mailAuto()){ addDet(k); return 1; }
+      return 0;
+    });
+  })).then(function(rs){
+    trimMailState(); saveMail();
+    var n=rs.reduce(function(a,b){return a+b;},0);
+    if(n){ save(); render(); toast(tr('Из почты добавлено: {n}',{n:n})); }
+    return n;
+  });
+}
+function trimMailState(){
+  var ks=Object.keys(M.seen); if(ks.length>600) ks.sort(function(a,b){return M.seen[a]-M.seen[b];}).slice(0,ks.length-600).forEach(function(k){delete M.seen[k];});
+  var ds=Object.keys(M.det); if(ds.length>150) ds.sort(function(a,b){return M.det[a].at-M.det[b].at;}).slice(0,ds.length-150).forEach(function(k){delete M.det[k];});
+}
+/* lista «Detectado en el correo» (arriba de la pestaña Correo): últimos 14 días */
+function detHTML(){
+  var lim=Date.now()-14*864e5;
+  var ks=Object.keys(M.det||{}).filter(function(k){var d=M.det[k]; return d.at>lim&&d.state!=='dismissed';})
+    .sort(function(a,b){return M.det[b].at-M.det[a].at;});
+  if(!ks.length) return '';
+  return '<div class="msec">'+tr('Найдено в почте')+'</div><div class="dlist">'+ks.map(function(k){
+    var d=M.det[k], added=!!d.taskId&&S.tasks.some(function(t){return t.id===d.taskId;});
+    return '<div class="ditem"><span class="dkind '+d.kind+'">'+tr(KIND_N[d.kind])+'</span>'+
+      '<div class="dtx"><div class="dt">'+esc(cleanSubj(d.mail.subject))+'</div>'+
+      '<div class="dd">'+(d.date?esc(shortDate(d.date,d.start)):tr('без даты'))+' · '+esc(d.mail.from)+'</div></div>'+
+      (added?'<button class="tb r" data-undo="'+esc(k)+'">'+tr('Отменить')+'</button>'
+            :'<button class="tb r" data-acc="'+esc(k)+'">'+tr('Добавить')+'</button><button class="tb r dim" data-dis="'+esc(k)+'">✕</button>')+
+    '</div>';
+  }).join('')+'</div><div class="msec">'+tr('Входящие')+'</div>';
 }
 
 /* --- sección «Correo» de Ajustes --- */
@@ -3707,7 +3971,19 @@ function renderMailBox(el){
       '<button class="tb r" data-mc="'+p+'">'+(on?tr('Отсоединить'):tr('Подключить'))+'</button></div>'+
       (on?'':'<div class="row"><input class="mcid" data-cid="'+p+'" placeholder="'+esc(tr('ID клиента {app}',{app:MAIL_APP[p]}))+'" value="'+esc(M[p].cid||'')+'" autocomplete="off" spellcheck="false"></div>');
   }).join('')+
-  '<div class="row"><span class="lbl">'+tr('Адрес перенаправления')+'<span class="msub sel">'+esc(redirectUri())+'</span></span></div>';
+  '<div class="row"><span class="lbl">'+tr('Адрес перенаправления')+'<span class="msub sel">'+esc(redirectUri())+'</span></span></div>'+
+  '<div class="row"><span class="lbl">'+tr('Сразу добавлять найденное')+'<span class="msub">'+tr('Встречи, задачи и напоминания из писем')+'</span></span>'+
+    '<label class="sw"><input type="checkbox" id="mAuto"'+(mailAuto()?' checked':'')+'><i></i></label></div>'+
+  '<div class="row dur-row" id="mRulesRow" role="button" tabindex="0"><span class="lbl">'+tr('Игнорируемые отправители')+
+    '<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></div>'+
+  '<div id="mRulesBox" hidden><textarea class="mrules" id="mRules" spellcheck="false"></textarea>'+
+    '<div class="hint mrh">'+tr('Одна строка — один отправитель (часть адреса). После двоеточия — слова-исключения в теме письма, через запятую.')+
+    '<br><button class="tb" id="mRulesReset" style="min-width:0;margin-top:6px;font-size:13px">'+tr('По умолчанию')+'</button></div></div>';
+  $('#mAuto',el).addEventListener('change',function(){ S.settings.mailAuto=this.checked; save(); });
+  var ta=$('#mRules',el); ta.value=S.settings.mailRules==null?MAIL_RULES_DEF:S.settings.mailRules;
+  $('#mRulesRow',el).addEventListener('click',function(){ var bx=$('#mRulesBox',el); bx.hidden=!bx.hidden; this.classList.toggle('open',!bx.hidden); });
+  ta.addEventListener('change',function(){ S.settings.mailRules=ta.value; save(); renderMail(); });
+  $('#mRulesReset',el).addEventListener('click',function(){ delete S.settings.mailRules; ta.value=MAIL_RULES_DEF; save(); renderMail(); });
   $$('[data-cid]',el).forEach(function(i){ i.addEventListener('change',function(){ M[i.dataset.cid].cid=i.value.trim(); saveMail(); }); });
   $$('[data-mc]',el).forEach(function(b){ b.addEventListener('click',function(){
     var p=b.dataset.mc;
@@ -3745,6 +4021,8 @@ applyTheme();
   var r=mailReturn(); if(!r) return;
   r.then(function(ok){ syncMailTab(); if(ok){ toast(tr('Подключено')); mailLoaded=false; setView('mail'); } });
 })();
+/* al abrir Puck con una cuenta conectada, se revisa el correo en segundo plano (si el acceso sigue vigente) */
+if(anyMail()&&mailSupported()&&!mailLoaded&&location.hash.indexOf('state=puck')<0) setTimeout(refreshMail,800);
 render();
 setMode(S.settings.mode);
 if(sync.code) syncNow(false);
