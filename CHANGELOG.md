@@ -2,6 +2,11 @@
 
 Puck parte de [Planly](https://github.com/drkokorev/Planly) v1.0.3 (MIT, © 2026 Daniil Kokorev).
 
+## v0.3.1 — Ajustes del calendario e idiomas
+- El botón «Hoy» cambia según la vista: «Hoy» en Día, «Esta semana» en Semana y «Este mes» en Mes.
+- Vista Mes: la cuadrícula se ajusta al alto disponible para que se vean todas las semanas del mes; los eventos visibles por día dependen del espacio y el resto se resume en «+N más».
+- Idiomas: el selector ofrece solo Español, English e Italiano. Se añade la traducción completa al italiano y se quitan las de alemán, chino e hindi. Si había guardado un idioma que ya no existe, se usa el del navegador (o inglés).
+
 ## v0.3 — Vistas Día, Semana y Mes (rama `claude/project-thread-kjsk5h`, pendiente de validar)
 - Selector de vistas bajo el título, con pestañas subrayadas (estilo de la sección Calendar del vídeo de referencia): Día · Semana · Mes. El subrayado se desliza a la pestaña activa con el color de acento.
 - Navegación por periodo: las flechas avanzan/retroceden un día, una semana o un mes según la vista (también con ←/→ y deslizando el dedo). «Hoy» vuelve al periodo actual y se atenúa si ya estás en él.

@@ -375,12 +375,12 @@ body.kb .fmtpop{bottom:calc(var(--kb,0px) + 60px)}
 
 /* ---- vista mensual ---- */
 .mowrap{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
-  padding:8px 10px calc(96px + var(--sb));display:flex;flex-direction:column}
+  padding:8px 10px calc(84px + var(--sb));display:flex;flex-direction:column}
 .mo-wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));font-size:10.5px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;
   color:var(--text-3);text-align:center;padding:2px 0 8px}
-.mo{flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(100px,1fr);
+.mo{flex:1 0 auto;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(48px,1fr);
   border-top:1px solid var(--grid);border-left:1px solid var(--grid);border-radius:var(--r-sm);overflow:hidden}
-.mc{position:relative;display:flex;flex-direction:column;gap:2px;min-width:0;padding:4px 4px 5px;cursor:pointer;
+.mc{position:relative;display:flex;flex-direction:column;gap:2px;min-width:0;min-height:0;overflow:hidden;padding:4px 4px 5px;cursor:pointer;
   border-right:1px solid var(--grid);border-bottom:1px solid var(--grid);transition:background var(--t),box-shadow var(--t)}
 @media(hover:hover){.mc:hover{background:var(--accent-hover)}}
 .mc.out{background:var(--bg)}
@@ -411,7 +411,7 @@ body.kb .fmtpop{bottom:calc(var(--kb,0px) + 60px)}
 @media(hover:hover){.mmore:hover{color:var(--accent)}}
 @media(max-width:560px){
   .caltabs{gap:16px}
-  .mo{grid-auto-rows:minmax(78px,1fr)}
+  .mo{grid-auto-rows:minmax(48px,1fr)}
   .mc{padding:3px 2px 4px}
   .mc .add{display:none}
   .mev{padding:1px 3px;font-size:10px;gap:3px}
@@ -845,12 +845,13 @@ input.tp-in.tp-open{box-shadow:var(--glow-ring)!important;color:var(--accent)}
 var $=function(s,r){return (r||document).querySelector(s);},
     $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
 /* ---------- язык ---------- */
-var LANGS=[['ru','Русский','ru-RU'],['en','English','en-US'],['es','Español','es-ES'],['de','Deutsch','de-DE'],['zh','中文','zh-CN'],['hi','हिन्दी','hi-IN']];
+/* idiomas disponibles: español, inglés e italiano (un idioma guardado que ya no está se sustituye por el del navegador) */
+var LANGS=[['es','Español','es-ES'],['en','English','en-US'],['it','Italiano','it-IT']];
 var L=(typeof PLANLY_I18N!=='undefined')?PLANLY_I18N:{};
 function detectLang(){
   var saved=null;
   try{ var r=JSON.parse(localStorage.getItem('planly.v1')||'null'); saved=r&&r.settings&&r.settings.lang; }catch(e){}
-  if(saved&&saved!=='auto') return saved;
+  if(saved&&saved!=='auto'&&LANGS.some(function(x){return x[0]===saved;})) return saved;
   var nav=((navigator.languages&&navigator.languages[0])||navigator.language||'en').slice(0,2).toLowerCase();
   for(var i=0;i<LANGS.length;i++) if(LANGS[i][0]===nav) return nav;
   return 'en';
@@ -2092,6 +2093,7 @@ function applyCalView(){
   $('#wkwrap').hidden=(v!=='week');
   $('#mowrap').hidden=(v!=='month');
   $$('#calTabs button').forEach(function(b){ var on=b.dataset.cv===v; b.classList.toggle('on',on); b.setAttribute('aria-selected',on?'true':'false'); });
+  $('#bToday').textContent=tr(v==='week'?'Эта неделя':v==='month'?'Этот месяц':'Сегодня');
   $('#bPrev').setAttribute('aria-label',tr(NAV_ARIA[v][0]));
   $('#bNext').setAttribute('aria-label',tr(NAV_ARIA[v][1]));
   placeInk();
@@ -2241,11 +2243,15 @@ $('#wk').addEventListener('click',function(e){
 /* ---------- vista mensual ---------- */
 function renderMonth(){
   var g=monthGrid(S.date), mon=fromISO(S.date).getMonth(), t=todayISO(), html='', d=g.from;
-  var max=(window.innerWidth<=560)?2:3, by={};
+  /* todas las semanas del mes caben en pantalla: los eventos visibles por día dependen del alto disponible */
+  var weeks=Math.round((fromISO(g.to)-fromISO(g.from))/864e5+1)/7, wrap=$('#mowrap'), cs=getComputedStyle(wrap);
+  var avail=wrap.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-($('#moWd').offsetHeight||26);
+  var small=window.innerWidth<=560, cellH=Math.max(48,avail/weeks);
+  var max=Math.max(1,Math.floor((cellH-(small?30:34))/(small?17:20))), by={};
   rangeList(g.from,g.to).sort(function(a,b){return a.start-b.start||a.dur-b.dur;})
     .forEach(function(x){ (by[x.date]=by[x.date]||[]).push(x); });
   while(d<=g.to){
-    var list=by[d]||[], dt=fromISO(d), shown=(list.length>max+1)?max:list.length, k;
+    var list=by[d]||[], dt=fromISO(d), shown=(list.length>max)?max-1:list.length, k;
     html+='<div class="mc'+(dt.getMonth()!==mon?' out':'')+(d===t?' today':'')+(d===S.date?' sel':'')+'" data-d="'+d+'">'+
       '<button class="mn" data-act="open" aria-label="'+esc(fmtDay(d))+'">'+dt.getDate()+'</button>'+
       '<button class="add" data-act="add" aria-label="'+tr('Новое дело')+'"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>';
